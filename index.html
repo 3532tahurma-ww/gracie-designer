@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gracie Designer</title>
+<meta name="theme-color" content="#00aff0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Quicksand:wght@500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=Jost:wght@500;600&family=Space+Grotesk:wght@600;700&family=Bebas+Neue&family=IBM+Plex+Serif:wght@500;600&family=Poppins:wght@700&family=Montserrat:wght@700&family=Nunito:wght@700&family=Raleway:wght@700&family=Oswald:wght@600&family=Merriweather:wght@700&family=Lora:wght@700&family=DM+Serif+Display&family=Abril+Fatface&family=Pacifico&family=Caveat:wght@700&family=Dancing+Script:wght@700&family=Bree+Serif&family=Righteous&family=Archivo+Black&family=Josefin+Sans:wght@600&family=Comfortaa:wght@700&family=Vollkorn:wght@700&family=Libre+Baskerville:wght@700&family=Kalam:wght@700&family=Press+Start+2P&family=VT323&family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet" crossorigin="anonymous">
+<!-- OpenType.js Kütüphanesi: Metni vektöre (path) çevirmek için -->
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js" crossorigin="anonymous"></script>
+<style>
+:root {
+    --blue: #00aff0;
+    --blue-deep: #0089c4;
+    --blue-pale: #eaf8fe;
+    --blue-pale-2: #d2eefc;
+    --white: #ffffff;
+    --ink: #0b2a3c;
+    --ink-soft: #5c7d90;
+    --line: #d9eef8;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(0, 130, 190, 0.12);
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    background: var(--blue-pale);
+    margin: 0;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 60px;
+}
+button, select { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; color: var(--ink); }
+
+.app-shell { max-width: 1180px; margin: 0 auto; padding: 32px 20px 0; }
+
+/* ---------- Header ---------- */
+header { text-align: center; margin-bottom: 30px; }
+.eyebrow {
+    font-weight: 700; font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--blue-deep); margin-bottom: 8px;
+}
+h1 {
+    font-family: 'Sora', sans-serif; font-weight: 700; font-size: 34px; margin: 0;
+    color: var(--ink);
+}
+h1 span {
+    background: linear-gradient(120deg, var(--blue-deep), var(--blue));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.subtitle { color: var(--ink-soft); font-size: 15px; margin-top: 8px; }
+
+/* ---------- Layout ---------- */
+.grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.grid > * { min-width: 0; }
+.right-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.right-col > .card { min-width: 0; }
+
+.card {
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 24px;
+    min-width: 0;
+}
+.panel-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 17px; margin: 0 0 4px; color: var(--ink); }
+.panel-desc { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 20px; }
+hr.rule { border: none; height: 1px; background: var(--line); margin: 18px 0; }
+
+/* ---------- Design tabs ---------- */
+.sekme-satiri { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.sekme-dugme {
+    flex: 1; background: none; border: none; border-bottom: 2px solid transparent;
+    padding: 9px 8px 11px; font-size: 13.5px; font-weight: 700; color: var(--ink-soft);
+    border-radius: 0; transition: .15s;
+}
+.sekme-dugme:hover { color: var(--blue-deep); background: var(--blue-pale); }
+.sekme-dugme.aktif { color: var(--blue-deep); border-bottom-color: var(--blue-deep); background: none; }
+.sekme-panel { display: none; }
+.sekme-panel.aktif { display: block; animation: sekmeGoster .15s ease; }
+@keyframes sekmeGoster { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Field select pattern ---------- */
+.field-select { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; min-width: 0; }
+.field-select label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.field { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.field.full { grid-column: 1 / -1; }
+.field label {
+    display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-soft); margin-bottom: 4px;
+}
+.field .val { font-size: 14.5px; font-weight: 600; color: var(--ink); font-family: 'JetBrains Mono', monospace; }
+
+/* ---------- Shape picker ---------- */
+.sekil-izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sekil-dugme {
+    aspect-ratio: 1; border: 1.5px solid var(--line); background: var(--blue-pale);
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    padding: 9px; cursor: pointer; transition: .15s;
+}
+.sekil-dugme:hover { border-color: var(--blue); background: var(--blue-pale-2); }
+.sekil-dugme.aktif { border-color: var(--blue); background: var(--blue-pale-2); box-shadow: 0 0 0 1px var(--blue); }
+.sekil-dugme svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- Colors ---------- */
+.renk-satiri { display: flex; gap: 10px; margin-bottom: 12px; }
+.renk-alani { flex: 1; }
+.renk-alani label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 5px; }
+input[type=color] { width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); padding: 3px; cursor: pointer; }
+.palet-satiri { display: flex; gap: 8px; flex-wrap: wrap; }
+.palet-nokta { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid var(--white); box-shadow: 0 0 0 1px var(--line); transition: .12s; }
+.palet-nokta:hover { transform: scale(1.12); box-shadow: 0 0 0 2px var(--blue); }
+
+/* ---------- Typography (font picker) ---------- */
+.font-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.font-dugme {
+    border: 1.5px solid var(--line); background: var(--blue-pale); border-radius: 12px;
+    padding: 11px 10px; cursor: pointer; text-align: center; transition: .15s; color: var(--ink);
+    font-size: 15px; line-height: 1.2;
+}
+.font-dugme:hover { border-color: var(--blue); background: var(--blue-pale-2); }
+.font-dugme.aktif { border-color: var(--blue); background: var(--blue-pale-2); box-shadow: 0 0 0 1px var(--blue); }
+.font-dugme .font-etiket { display: block; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); margin-top: 4px; }
+
+.bicem-satiri { display: flex; gap: 8px; margin-bottom: 14px; }
+.field-label-mini { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 6px; }
+.bicem-dugme {
+    flex: 1; border: 1.5px solid var(--line); background: var(--blue-pale); border-radius: 10px;
+    padding: 9px 6px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink); transition: .15s;
+}
+.bicem-dugme:hover { border-color: var(--blue); }
+.bicem-dugme.aktif { border-color: var(--blue); background: var(--blue-pale-2); box-shadow: 0 0 0 1px var(--blue); }
+.anahtar-satiri { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.anahtar-etiket { font-size: 13.5px; color: var(--ink); font-weight: 500; }
+.anahtar { position: relative; width: 42px; height: 24px; flex-shrink: 0; background: var(--line); border-radius: 999px; cursor: pointer; transition: .15s; }
+.anahtar.acik { background: linear-gradient(120deg, var(--blue-deep), var(--blue)); }
+.anahtar-topuz { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: left .15s; }
+.anahtar.acik .anahtar-topuz { left: 21px; }
+
+input[type=text], input[type=number] {
+    width: 100%; font-size: 14px; background: var(--white); color: var(--ink);
+    border: 1px solid var(--line); padding: 9px 11px; border-radius: 12px; outline: none;
+}
+input[type=text]:focus-visible, input[type=number]:focus-visible { outline: 2px solid var(--blue-deep); }
+input[type=text]:disabled { opacity: .45; }
+
+input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+.kalinlik-deger { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+
+/* ---------- Buttons ---------- */
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+button, .file-btn {
+    font-size: 13px; font-weight: 700; padding: 11px 18px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--blue-pale); color: var(--blue-deep);
+    transition: background .15s, color .15s, border-color .15s;
+}
+button:hover, .file-btn:hover { background: var(--blue-pale-2); }
+button.primary { background: linear-gradient(120deg, var(--blue-deep), var(--blue)); color: #fff; border-color: transparent; }
+button.primary:hover { filter: brightness(1.06); }
+button.full { width: 100%; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--blue-deep); outline-offset: 2px; }
+
+/* ---------- Plate (advanced editor container) ---------- */
+.plate {
+    margin-top: 8px; background: var(--blue-pale); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px; position: relative;
+}
+.plate-label {
+    position: absolute; top: -10px; left: 14px; background: var(--white);
+    padding: 0 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--blue-deep); border-radius: 8px;
+}
+.kutu-secim { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); margin: 12px 0; }
+.kutu-secim input { accent-color: var(--blue); }
+
+/* ---------- Point editor ---------- */
+.nokta-editor-kutusu {
+    background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; padding: 10px;
+    touch-action: none;
+}
+.nokta-editor-kutusu svg { width: 100%; max-width: 260px; height: auto; display: block; }
+.nokta-tutamak { fill: var(--blue); stroke: #fff; stroke-width: 2.5; cursor: grab; }
+.nokta-tutamak:hover { fill: var(--blue-deep); }
+.nokta-tutamak.surukleniyor { cursor: grabbing; }
+.nokta-tutamak.secili { fill: #ff7043; stroke: #fff; stroke-width: 3; }
+.nokta-ekle-isareti { fill: var(--blue-pale-2); stroke: var(--blue); stroke-width: 1.5; cursor: copy; opacity: .85; }
+.nokta-ekle-isareti:hover { fill: var(--blue); }
+.nokta-ekle-artı { stroke: var(--blue-deep); stroke-width: 1.4; pointer-events: none; }
+.nokta-kilavuz { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.nokta-arac-satiri { display: flex; gap: 8px; margin-top: 10px; }
+.nokta-ipucu { font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; line-height: 1.5; }
+
+/* ---------- Shape library (Şekil Kütüphanesi) ---------- */
+.history-section { margin-top: 20px; }
+.lib-strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.lib-card {
+    flex: 0 0 auto; width: 128px; border: 1px solid var(--line); background: var(--blue-pale);
+    border-radius: 14px; padding: 10px; cursor: pointer; text-align: center; transition: .15s; position: relative;
+}
+.lib-card:hover { border-color: var(--blue); background: var(--blue-pale-2); }
+.lib-card svg { width: 56px; height: 56px; display: block; margin: 0 auto 6px; }
+.lib-card .lc-name { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 12.5px; color: var(--ink); }
+.lib-card .lc-meta { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+.lib-card .lc-del {
+    position: absolute; top: 4px; right: 6px; border: none; background: transparent; color: var(--ink-soft);
+    font-size: 13px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+}
+.lib-card .lc-del:hover { background: var(--blue-pale-2); color: var(--blue-deep); }
+.empty-note { color: var(--ink-soft); font-style: italic; font-size: 13.5px; }
+.kaydet-satiri { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+.kaydet-satiri .field-select { flex: 1; margin-bottom: 0; }
+
+/* ---------- Size presets ---------- */
+.boyut-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.boyut-dugme {
+    background: var(--blue-pale); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 10px 11px; text-align: left; cursor: pointer; transition: .15s;
+}
+.boyut-dugme:hover { border-color: var(--blue); background: var(--blue-pale-2); }
+.boyut-dugme.aktif { border-color: var(--blue); background: var(--blue-pale-2); box-shadow: 0 0 0 1px var(--blue); }
+.boyut-dugme-ad { font-family: 'Sora', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.boyut-dugme-olcu { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+
+.ozel-boyut { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.carpi { color: var(--ink-soft); font-size: 13px; }
+
+/* ---------- Preview ---------- */
+.onizleme-kutu {
+    border-radius: 14px; border: 1px solid var(--line);
+    background-image:
+      linear-gradient(45deg, #eef7fb 25%, transparent 25%),
+      linear-gradient(-45deg, #eef7fb 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #eef7fb 75%),
+      linear-gradient(-45deg, transparent 75%, #eef7fb 75%);
+    background-size: 22px 22px;
+    background-position: 0 0, 0 11px, 11px -11px, -11px 0px;
+    background-color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    padding: 30px; min-height: 360px;
+}
+#onizlemeAlani, #gradyanOnizlemeAlani { max-width: 100%; max-height: 340px; }
+#onizlemeAlani svg, #gradyanOnizlemeAlani svg { max-width: 100%; max-height: 340px; display: block; border-radius: 10px; }
+
+/* ---------- Gradient mode: type grid & multi-color list ---------- */
+.tip-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.tip-dugme-aciklama { font-family: 'Inter', sans-serif; font-size: 10px; color: var(--ink-soft); margin-top: 2px; line-height: 1.3; font-weight: 400; text-transform: none; letter-spacing: normal; }
+.gradyan-renk-satiri { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.gradyan-renk-item { position: relative; width: 60px; }
+.gradyan-renk-item input[type="color"] { width: 100%; height: 40px; border-radius: 8px; border: 1.5px solid var(--line); cursor: pointer; padding: 2px; }
+.gradyan-renk-sil { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); color: #fff; border: 2px solid #fff; font-size: 10px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.gradyan-renk-ekle { display: block; width: 100%; padding: 10px; border: 1.5px dashed var(--line); border-radius: 10px; background: transparent; color: var(--ink-soft); font-weight: 700; font-size: 13px; cursor: pointer; transition: .12s; margin-bottom: 12px; }
+.gradyan-renk-ekle:hover { border-color: var(--blue); color: var(--blue-deep); }
+.gradyan-renk-ekle:disabled { opacity: .4; cursor: not-allowed; border-color: var(--line); color: var(--ink-soft); }
+.onizleme-alt { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.onizleme-etiket { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 14px; color: var(--ink); }
+.onizleme-olcu { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--ink-soft); }
+
+.toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: var(--blue-deep); color: #fff; padding: 11px 22px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; box-shadow: var(--shadow);
+    opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 50;
+}
+.toast.show { opacity: 1; }
+
+::-webkit-scrollbar { height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--line); }
+
+@media (max-width: 600px) {
+    .app-shell { padding: 20px 12px 0; }
+    .card { padding: 16px; border-radius: 14px; }
+    .fields { grid-template-columns: 1fr; }
+}
+
+/* ---------- Mode switcher ---------- */
+.mod-degistirici {
+    display: flex; justify-content: center; gap: 8px; margin-bottom: 26px;
+}
+.mod-dugme {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--white); border: 1.5px solid var(--line); color: var(--ink-soft);
+    font-weight: 700; font-size: 14px; padding: 11px 22px; border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0,130,190,0.08); transition: .15s;
+}
+.mod-dugme:hover { border-color: var(--blue); color: var(--blue-deep); }
+.mod-dugme.aktif { background: linear-gradient(120deg, var(--blue-deep), var(--blue)); color: var(--white); border-color: transparent; }
+
+/* ---------- UI Designer mode ---------- */
+.ui-onizleme-zemin {
+    display: flex; align-items: center; justify-content: center;
+    background: var(--blue-pale); border-radius: 14px; padding: 40px 20px; min-height: 220px;
+}
+#uiOnizlemePanel { max-width: 100%; transition: all .12s ease; }
+#uiOnizlemePanel h3 { margin: 0 0 8px; font-family: 'Sora', sans-serif; }
+#uiOnizlemePanel p { margin: 0 0 18px; opacity: .85; line-height: 1.5; }
+#uiOnizlemeButon { font-family: inherit; }
+
+.kod-blok {
+    background: #0b2a3c; color: #d2eefc; font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px; line-height: 1.6; padding: 16px; border-radius: 12px;
+    overflow-x: auto; white-space: pre; margin: 0 0 4px; max-height: 260px; overflow-y: auto;
+}
+
+.dil-degistirici {
+    position: fixed; top: 16px; right: 16px; z-index: 60;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--white); border: 1px solid var(--line);
+    border-radius: 999px; padding: 6px 10px; box-shadow: var(--shadow);
+}
+.dil-etiket { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--ink-soft); transition: color .15s; }
+.dil-etiket.aktif { color: var(--blue-deep); }
+@media (max-width: 600px) {
+    .dil-degistirici { top: 10px; right: 10px; padding: 5px 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="dil-degistirici" id="dilDegistirici" title="Language / Dil">
+  <span class="dil-etiket dil-lbl-en aktif">EN</span>
+  <div class="anahtar" id="dilAnahtari"><div class="anahtar-topuz"></div></div>
+  <span class="dil-etiket dil-lbl-tr">TR</span>
+</div>
+
+<div class="app-shell">
+
+  <header>
+    <div class="eyebrow" data-tr="Edinish Atölyesi" data-en="Edinish Workshop">Edinish Workshop</div>
+    <h1>Gracie <span>Designer</span></h1>
+    <div class="subtitle" data-tr="Kalp, kitap, büyüteç, mikrofon ve daha fazlasından bir temel şekil seç, 7 farklı stilde tasarla — kalp için gelişmiş modda noktalarını sürükleyerek şekillendir, istediğin boyutta indir." data-en="Pick a base shape from heart, book, magnifier, microphone and more, design it in 7 different styles — for the heart, shape it by dragging points in advanced mode, then download it at any size.">Pick a base shape from heart, book, magnifier, microphone and more, design it in 7 different styles — for the heart, shape it by dragging points in advanced mode, then download it at any size.</div>
+  </header>
+
+  <div class="mod-degistirici" id="modDegistirici">
+    <button class="mod-dugme aktif" data-mod="logo">🎨 <span data-tr="Logo Modu" data-en="Logo Mode">Logo Mode</span></button>
+    <button class="mod-dugme" data-mod="ui">🧩 <span data-tr="UI Modu" data-en="UI Mode">UI Mode</span></button>
+    <button class="mod-dugme" data-mod="gradyan">🌈 <span data-tr="Gradyan Modu" data-en="Gradient Mode">Gradient Mode</span></button>
+  </div>
+
+  <div id="logoTasarimBolumu">
+
+  <div class="grid">
+
+    <!-- LEFT: TASARIM -->
+    <section class="card">
+      <div class="panel-title" data-tr="Tasarım" data-en="Design">Design</div>
+      <div class="panel-desc" data-tr="Şekil stilini, renklerini ve yazısını seç." data-en="Choose the shape style, colors, and text.">Choose the shape style, colors, and text.</div>
+
+      <div class="sekme-satiri" id="tasarimSekmeSatiri">
+        <button class="sekme-dugme aktif" data-sekme="sekil" data-tr="Şekil" data-en="Shape">Shape</button>
+        <button class="sekme-dugme" data-sekme="renk" data-tr="Renk" data-en="Color">Color</button>
+        <button class="sekme-dugme" data-sekme="yazi" data-tr="Yazı" data-en="Text">Text</button>
+      </div>
+
+      <!-- SEKME: ŞEKİL -->
+      <div class="sekme-panel aktif" data-panel="sekil">
+
+        <div class="anahtar-satiri">
+          <span class="anahtar-etiket" data-tr="Şekil yerine emoji kullan" data-en="Use an emoji instead of a shape">Use an emoji instead of a shape</span>
+          <div class="anahtar" id="emojiAnahtari"><div class="anahtar-topuz"></div></div>
+        </div>
+
+        <div class="field-select" id="emojiSecimAlani" style="display:none;">
+          <label data-tr="Emoji" data-en="Emoji">Emoji</label>
+          <input type="text" id="emojiGirdi" maxlength="8" value="❤️" style="font-size:28px; text-align:center; width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); box-sizing:border-box;">
+          <div class="palet-satiri" id="emojiHizliSecim" style="margin-top:10px;"></div>
+        </div>
+
+        <hr class="rule" id="emojiAyracı" style="display:none;">
+
+        <div id="sekilKontrolBolumu">
+
+        <div class="field-select">
+          <label data-tr="Temel Şekil" data-en="Base Shape">Base Shape</label>
+          <div class="sekil-izgara" id="temelSekilIzgara"></div>
+        </div>
+
+        <div class="field-select">
+          <label data-tr="Şekil Stili" data-en="Shape Style">Shape Style</label>
+          <div class="sekil-izgara" id="sekilIzgara"></div>
+        </div>
+
+        <div class="field-select">
+          <label data-tr="Çizgi Kalınlığı" data-en="Stroke Thickness">Stroke Thickness</label>
+          <input type="range" id="kalinlikKaydirici" min="4" max="42" value="22">
+          <div class="kalinlik-deger"><span id="kalinlikDeger">22</span> px</div>
+        </div>
+
+        <hr class="rule">
+
+        <div class="anahtar-satiri" id="gelismisSatiri">
+          <span class="anahtar-etiket" data-tr="Gelişmiş Mod — noktaları elle ayarla" data-en="Advanced Mode — adjust points manually">Advanced Mode — adjust points manually</span>
+          <div class="anahtar" id="gelismisAnahtari"><div class="anahtar-topuz"></div></div>
+        </div>
+        <p class="nokta-ipucu" id="sabitSekilNotu" style="display:none; margin-top:8px;" data-tr='Gelişmiş nokta editörü ve şekil kütüphanesi şu an yalnızca "Kalp" temel şekli için kullanılabilir. Bu şeklin dış hattı sabittir; stil, renk ve boyut seçenekleri her zaman kullanılabilir.' data-en='The advanced point editor and shape library are currently only available for the "Heart" base shape. The outline of this shape is fixed; style, color, and size options are always available.'>The advanced point editor and shape library are currently only available for the "Heart" base shape. The outline of this shape is fixed; style, color, and size options are always available.</p>
+
+        <div class="plate" id="gelismisPanel" style="display:none;">
+          <span class="plate-label" data-tr="Kalp Oluşturma Yöntemi" data-en="Heart Construction Method">Heart Construction Method</span>
+
+          <div class="bicem-satiri" id="kalpModuSatiri" style="margin-top:4px;">
+            <button class="bicem-dugme aktif" data-kalpmodu="noktasal" data-tr="Nokta Editörü" data-en="Point Editor">Point Editor</button>
+            <button class="bicem-dugme" data-kalpmodu="daireCizgi" data-tr="Daire + Çizgi" data-en="Circle + Line">Circle + Line</button>
+          </div>
+
+          <div id="noktaModuBolumu">
+            <div class="nokta-editor-kutusu">
+              <svg id="noktaEditorSVG" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+
+            <p class="nokta-ipucu" data-tr="Mavi noktaları sürükle. Segment ortasındaki açık daireye tıklayarak yeni nokta ekle. Bir noktaya tıklayıp seçtikten sonra silebilirsin." data-en="Drag the blue points. Click the light circle at the middle of a segment to add a new point. Click a point to select it, then you can delete it.">Drag the blue points. Click the light circle at the middle of a segment to add a new point. Click a point to select it, then you can delete it.</p>
+
+            <div class="nokta-arac-satiri">
+              <button id="noktaSilDugme" disabled data-tr="✕ Seçili Noktayı Sil" data-en="✕ Delete Selected Point">✕ Delete Selected Point</button>
+              <button id="noktaSifirlaDugme" data-tr="↺ Noktaları Sıfırla" data-en="↺ Reset Points">↺ Reset Points</button>
+            </div>
+
+            <label class="kutu-secim">
+              <input type="checkbox" id="simetriKutu" checked> <span data-tr="Simetriyi kilitle (sol/sağ birlikte hareket eder)" data-en="Lock symmetry (left/right move together)">Lock symmetry (left/right move together)</span>
+            </label>
+
+            <div class="field-select">
+              <label data-tr="Eğri Gerginliği" data-en="Curve Tension">Curve Tension</label>
+              <input type="range" id="gerginlikKaydirici" min="0.4" max="1.8" step="0.05" value="1">
+              <div class="kalinlik-deger"><span id="gerginlikDeger">1.00</span></div>
+            </div>
+          </div>
+
+          <div id="daireCizgiModuBolumu" style="display:none;">
+            <div class="nokta-editor-kutusu">
+              <svg id="daireEditorSVG" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+
+            <p class="nokta-ipucu" data-tr="İki daire ve altlarına inen iki çizgiyle geometrik bir kalp oluşturulur. Kesikli çizgiler yapım dairelerini gösterir." data-en="A geometric heart is formed from two circles and two lines descending below them. The dashed lines show the construction circles.">A geometric heart is formed from two circles and two lines descending below them. The dashed lines show the construction circles.</p>
+
+            <div class="field-select">
+              <label data-tr="Daire Yarıçapı" data-en="Circle Radius">Circle Radius</label>
+              <input type="range" id="daireYaricapKaydirici" min="30" max="100" value="62">
+              <div class="kalinlik-deger"><span id="daireYaricapDeger">62</span> px</div>
+            </div>
+            <div class="field-select">
+              <label data-tr="Merkezler Arası Mesafe" data-en="Distance Between Centers">Distance Between Centers</label>
+              <input type="range" id="daireMesafeKaydirici" min="10" max="150" value="88">
+              <div class="kalinlik-deger"><span id="daireMesafeDeger">88</span> px</div>
+            </div>
+            <div class="field-select">
+              <label data-tr="Dairelerin Y Konumu" data-en="Circles Y Position">Circles Y Position</label>
+              <input type="range" id="daireMerkezYKaydirici" min="30" max="150" value="92">
+              <div class="kalinlik-deger"><span id="daireMerkezYDeger">92</span> px</div>
+            </div>
+            <div class="field-select">
+              <label data-tr="Alt Uç Derinliği" data-en="Bottom Tip Depth">Bottom Tip Depth</label>
+              <input type="range" id="daireAltUcKaydirici" min="150" max="252" value="232">
+              <div class="kalinlik-deger"><span id="daireAltUcDeger">232</span> px</div>
+            </div>
+
+            <button id="daireSifirlaDugme" data-tr="↺ Daireyi Sıfırla" data-en="↺ Reset Circle">↺ Reset Circle</button>
+          </div>
+
+          <div class="field-select" id="noktaYogunluguAlani" style="display:none; margin-top:14px;">
+            <label data-tr="Nokta Yoğunluğu (Noktalı stil)" data-en="Point Density (Dotted style)">Point Density (Dotted style)</label>
+            <input type="range" id="yogunlukKaydirici" min="3" max="18" value="9">
+            <div class="kalinlik-deger"><span id="yogunlukDeger">9</span> <span data-tr="nokta/segment" data-en="points/segment">points/segment</span></div>
+          </div>
+        </div>
+
+        </div>
+
+      </div>
+
+      <!-- SEKME: RENK -->
+      <div class="sekme-panel" data-panel="renk">
+        <div class="field-select">
+          <label data-tr="Renkler" data-en="Colors">Colors</label>
+          <div class="renk-satiri">
+            <div class="renk-alani"><label data-tr="Koyu ton" data-en="Dark tone">Dark tone</label><input type="color" id="renk1Girdi" value="#0089c4"></div>
+            <div class="renk-alani"><label data-tr="Açık ton" data-en="Light tone">Light tone</label><input type="color" id="renk2Girdi" value="#00aff0"></div>
+          </div>
+          <div class="palet-satiri" id="paletSatiri"></div>
+        </div>
+      </div>
+
+      <!-- SEKME: YAZI -->
+      <div class="sekme-panel" data-panel="yazi">
+
+        <div class="anahtar-satiri">
+          <span class="anahtar-etiket" data-tr='"Gracie" yazısını ekle' data-en='Add "Gracie" text'>Add "Gracie" text</span>
+          <div class="anahtar" id="yaziAnahtari"><div class="anahtar-topuz"></div></div>
+        </div>
+        <input type="text" id="yaziMetniGirdi" value="Gracie" maxlength="40" disabled style="margin-bottom:12px;">
+
+        <label class="field-label-mini" data-tr="Yerleşim" data-en="Layout">Layout</label>
+        <div class="bicem-satiri" id="yerlesimSatiri">
+          <button class="bicem-dugme aktif" data-yerlesim="otomatik" data-tr="Otomatik" data-en="Automatic">Automatic</button>
+          <button class="bicem-dugme" data-yerlesim="yanyana" data-tr="Yan Yana" data-en="Side by Side">Side by Side</button>
+          <button class="bicem-dugme" data-yerlesim="altust" data-tr="Alt-Üst" data-en="Stacked">Stacked</button>
+        </div>
+
+        <div class="anahtar-satiri">
+          <span class="anahtar-etiket" data-tr="Sadece yazıyı göster (ikonu gizle)" data-en="Show text only (hide icon)">Show text only (hide icon)</span>
+          <div class="anahtar" id="sadeceYaziAnahtari"><div class="anahtar-topuz"></div></div>
+        </div>
+
+        <div class="field-select" id="ikonOlcegiAlani">
+          <label data-tr="İkon Ölçeği" data-en="Icon Scale">Icon Scale</label>
+          <input type="range" id="ikonOlcegiKaydirici" min="40" max="160" value="100">
+          <div class="kalinlik-deger"><span id="ikonOlcegiDeger">100</span>%</div>
+        </div>
+
+        <div class="field-select" id="ikonRotasyonAlani">
+          <label data-tr="İkon Rotasyonu" data-en="Icon Rotation">Icon Rotation</label>
+          <input type="range" id="ikonRotasyonKaydirici" min="-180" max="180" value="0">
+          <div class="kalinlik-deger"><span id="ikonRotasyonDeger">0</span>°</div>
+        </div>
+
+        <div class="field-select" id="ikonYaziBosluguAlani">
+          <label data-tr="İkon-Yazı Boşluğu" data-en="Icon-Text Spacing">Icon-Text Spacing</label>
+          <input type="range" id="boslukKaydirici" min="-40" max="120" value="0">
+          <div class="kalinlik-deger"><span id="boslukDeger">0</span> px</div>
+        </div>
+
+        <hr class="rule">
+
+        <div class="field-select">
+          <label data-tr="Yazı Tipi" data-en="Font">Font</label>
+          <div class="font-izgara" id="fontIzgara"></div>
+        </div>
+
+        <div class="bicem-satiri" id="bicemSatiri">
+          <button class="bicem-dugme aktif" data-bicem="normal">Aa</button>
+          <button class="bicem-dugme" data-bicem="upper" data-tr="BÜYÜK" data-en="UPPER">UPPER</button>
+          <button class="bicem-dugme" data-bicem="lower" data-tr="küçük" data-en="lower">lower</button>
+        </div>
+
+        <div class="field-select">
+          <label data-tr="Harf Aralığı" data-en="Letter Spacing">Letter Spacing</label>
+          <input type="range" id="harfAraligiKaydirici" min="0" max="16" value="2">
+          <div class="kalinlik-deger">%<span id="harfAraligiDeger">2</span></div>
+        </div>
+
+        <div class="field-select">
+          <label data-tr="Metin Ölçeği" data-en="Text Scale">Text Scale</label>
+          <input type="range" id="metinOlcegiKaydirici" min="70" max="130" value="100">
+          <div class="kalinlik-deger"><span id="metinOlcegiDeger">100</span>%</div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RIGHT -->
+    <div class="right-col">
+
+      <section class="card">
+        <div class="panel-title" data-tr="Canlı Önizleme" data-en="Live Preview">Live Preview</div>
+        <div class="panel-desc" data-tr="Seçtiğin stil, renk ve boyutla anlık güncellenir." data-en="Updates instantly with your chosen style, color, and size.">Updates instantly with your chosen style, color, and size.</div>
+        <div class="onizleme-kutu"><div id="onizlemeAlani"></div></div>
+        <div class="onizleme-alt">
+          <span class="onizleme-etiket" id="onizlemeStilAdi">Classic Outline</span>
+          <span class="onizleme-olcu" id="onizlemeOlcu">512 × 512 px</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="panel-title" data-tr="Boyut &amp; Dışa Aktarma" data-en="Size &amp; Export">Size &amp; Export</div>
+        <div class="panel-desc" data-tr="Hazır ölçülerden seç ya da özel boyut gir." data-en="Choose a preset size or enter a custom size.">Choose a preset size or enter a custom size.</div>
+
+        <div class="boyut-izgara" id="boyutIzgara"></div>
+
+        <div class="ozel-boyut">
+          <input type="number" id="genislikGirdi" value="512" min="16" max="4096">
+          <span class="carpi">×</span>
+          <input type="number" id="yukseklikGirdi" value="512" min="16" max="4096">
+          <span class="carpi">px</span>
+        </div>
+
+        <label class="kutu-secim">
+          <input type="checkbox" id="maskableKutu"> <span data-tr="Maskable güvenli alan ekle (ikon modunda)" data-en="Add maskable safe area (icon mode)">Add maskable safe area (icon mode)</span>
+        </label>
+
+        <div class="anahtar-satiri">
+          <span class="anahtar-etiket" data-tr="Duvar Kağıdı Modu (tam ekran, ortalanmış kompozisyon)" data-en="Wallpaper Mode (full-screen, centered composition)">Wallpaper Mode (full-screen, centered composition)</span>
+          <div class="anahtar" id="duvarKagidiAnahtari"><div class="anahtar-topuz"></div></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary full" id="pngIndirDugme" data-tr="⇓ PNG olarak indir" data-en="⇓ Download as PNG">⇓ Download as PNG</button>
+          <button class="full" id="svgIndirDugme" data-tr="⇓ Bağımsız Vektörel SVG indir" data-en="⇓ Download Standalone Vector SVG">⇓ Download Standalone Vector SVG</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div class="history-section card">
+    <div class="panel-title" data-tr="Şekil Kütüphanesi" data-en="Shape Library">Shape Library</div>
+    <div class="panel-desc" data-tr='Yan marka logoları için hem nokta editörüyle hem de daire+çizgi yöntemiyle oluşturduğun şekilleri kaydet — her biri kendi JSON yapısıyla ("tip": "noktasal" / "daire-cizgi") saklanır. Bu oturumda tutulur; kalıcı olması için JSON olarak indir, başka bir cihazda geri yüklemek için JSON dosyasını yükle.' data-en='Save shapes you create with either the point editor or the circle+line method, for sub-brand logos — each is stored with its own JSON structure ("type": "dotted" / "circle-line"). This is kept for the current session only; download as JSON to keep it, and upload a JSON file to restore it on another device.'>Save shapes you create with either the point editor or the circle+line method, for sub-brand logos — each is stored with its own JSON structure ("type": "dotted" / "circle-line"). This is kept for the current session only; download as JSON to keep it, and upload a JSON file to restore it on another device.</div>
+
+    <div class="kaydet-satiri">
+      <div class="field-select">
+        <label data-tr="Şekil Adı" data-en="Shape Name">Shape Name</label>
+        <input type="text" id="sekilAdiGirdi" placeholder="e.g. Gracie Studio, Lumiera…" data-tr-ph="örn. Gracie Studio, Lumiera…" data-en-ph="e.g. Gracie Studio, Lumiera…" maxlength="30">
+      </div>
+      <button class="primary" id="btnKutuphaneyeKaydet" data-tr="✚ Kaydet" data-en="✚ Save">✚ Save</button>
+    </div>
+
+    <div class="lib-strip" id="kutuphaneStrip">
+      <div class="empty-note" data-tr="Henüz kaydedilmiş şekil yok." data-en="No saved shapes yet.">No saved shapes yet.</div>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnKutuphaneIndir" data-tr="⇓ Kütüphaneyi JSON İndir" data-en="⇓ Download Library as JSON">⇓ Download Library as JSON</button>
+      <label class="file-btn" for="kutuphaneDosyaGirdi" data-tr="⇑ JSON Yükle" data-en="⇑ Upload JSON">⇑ Upload JSON</label>
+      <input type="file" id="kutuphaneDosyaGirdi" accept="application/json">
+      <button id="btnKutuphaneTemizle" data-tr="✕ Kütüphaneyi Temizle" data-en="✕ Clear Library">✕ Clear Library</button>
+    </div>
+  </div>
+
+  </div><!-- /logoTasarimBolumu -->
+
+  <div id="uiTasarimBolumu" style="display:none;">
+    <div class="grid">
+
+      <!-- LEFT: UI CONTROLS -->
+      <section class="card">
+        <div class="panel-title" data-tr="Arayüz Tasarımı" data-en="Interface Design">Interface Design</div>
+        <div class="panel-desc" data-tr="Panel ve buton görünümünü ayarla, kodunu kopyala." data-en="Style a panel and a button, then copy the code.">Style a panel and a button, then copy the code.</div>
+
+        <div class="sekme-satiri" id="uiSekmeSatiri">
+          <button class="sekme-dugme aktif" data-uisekme="panel" data-tr="Panel" data-en="Panel">Panel</button>
+          <button class="sekme-dugme" data-uisekme="buton" data-tr="Buton" data-en="Button">Button</button>
+        </div>
+
+        <!-- PANEL CONTROLS -->
+        <div class="sekme-panel aktif" data-uipanel="panel">
+
+          <label class="field-label-mini" data-tr="Arkaplan Modu" data-en="Background Mode">Background Mode</label>
+          <div class="bicem-satiri" id="pnlModSatiri">
+            <button class="bicem-dugme aktif" data-mod="gradyan" data-tr="Renk Geçişi" data-en="Gradient">Gradient</button>
+            <button class="bicem-dugme" data-mod="duz" data-tr="Tek Renk" data-en="Solid">Solid</button>
+            <button class="bicem-dugme" data-mod="anahat" data-tr="Anahat (Çerçeve)" data-en="Outline">Outline</button>
+          </div>
+
+          <div class="renk-satiri">
+            <div class="renk-alani"><label data-tr="Renk 1" data-en="Color 1">Color 1</label><input type="color" id="pnlRenk1Girdi" value="#0089c4"></div>
+            <div class="renk-alani" id="pnlRenk2Alani"><label data-tr="Renk 2" data-en="Color 2">Color 2</label><input type="color" id="pnlRenk2Girdi" value="#00aff0"></div>
+          </div>
+          <div class="palet-satiri" id="pnlPaletSatiri"></div>
+
+          <hr class="rule">
+
+          <div class="field-select">
+            <label data-tr="Köşe Yarıçapı" data-en="Corner Radius">Corner Radius</label>
+            <input type="range" id="pnlYaricapKaydirici" min="0" max="48" value="20">
+            <div class="kalinlik-deger"><span id="pnlYaricapDeger">20</span> px</div>
+          </div>
+
+          <div class="field-select">
+            <label data-tr="Gölge Yoğunluğu" data-en="Shadow Intensity">Shadow Intensity</label>
+            <input type="range" id="pnlGolgeKaydirici" min="0" max="5" value="3">
+          </div>
+
+          <div class="field-select">
+            <label data-tr="İç Boşluk" data-en="Padding">Padding</label>
+            <input type="range" id="pnlDolguKaydirici" min="12" max="56" value="28">
+            <div class="kalinlik-deger"><span id="pnlDolguDeger">28</span> px</div>
+          </div>
+
+          <div class="renk-satiri" id="pnlKenarRenkAlani">
+            <div class="renk-alani"><label data-tr="Kenar Rengi" data-en="Border Color">Border Color</label><input type="color" id="pnlKenarRenkGirdi" value="#d9eef8"></div>
+          </div>
+          <div class="field-select">
+            <label id="pnlKenarKalinlikEtiket" data-tr="Kenar Kalınlığı" data-en="Border Width">Border Width</label>
+            <input type="range" id="pnlKenarKaydirici" min="0" max="10" value="0">
+            <div class="kalinlik-deger"><span id="pnlKenarDeger">0</span> px</div>
+          </div>
+
+          <hr class="rule">
+
+          <div class="anahtar-satiri">
+            <span class="anahtar-etiket" data-tr="Başlığı Göster" data-en="Show Title">Show Title</span>
+            <div class="anahtar acik" id="pnlBaslikGosterAnahtari"><div class="anahtar-topuz"></div></div>
+          </div>
+          <div class="field-select">
+            <label data-tr="Başlık" data-en="Title">Title</label>
+            <input type="text" id="pnlBaslikGirdi" value="Panel Başlığı" maxlength="60">
+          </div>
+
+          <div class="anahtar-satiri">
+            <span class="anahtar-etiket" data-tr="Açıklama Metnini Göster" data-en="Show Body Text">Show Body Text</span>
+            <div class="anahtar acik" id="pnlMetinGosterAnahtari"><div class="anahtar-topuz"></div></div>
+          </div>
+          <div class="field-select">
+            <label data-tr="Açıklama Metni" data-en="Body Text">Body Text</label>
+            <input type="text" id="pnlMetinGirdi" value="Bu bir örnek panel açıklamasıdır." maxlength="160">
+          </div>
+
+        </div>
+
+        <!-- BUTTON CONTROLS -->
+        <div class="sekme-panel" data-uipanel="buton">
+
+          <label class="field-label-mini" data-tr="Stil" data-en="Style">Style</label>
+          <div class="bicem-satiri" id="btnStilSatiri">
+            <button class="bicem-dugme aktif" data-stil="dolgu" data-tr="Dolgu" data-en="Filled">Filled</button>
+            <button class="bicem-dugme" data-stil="anahat" data-tr="Anahat" data-en="Outline">Outline</button>
+            <button class="bicem-dugme" data-stil="hayalet" data-tr="Hayalet" data-en="Ghost">Ghost</button>
+          </div>
+
+          <label class="field-label-mini" data-tr="Şekil" data-en="Shape">Shape</label>
+          <div class="bicem-satiri" id="btnSekilSatiri">
+            <button class="bicem-dugme aktif" data-sekil="hap" data-tr="Hap" data-en="Pill">Pill</button>
+            <button class="bicem-dugme" data-sekil="yuvarlak" data-tr="Yuvarlak" data-en="Rounded">Rounded</button>
+            <button class="bicem-dugme" data-sekil="kare" data-tr="Köşeli" data-en="Square">Square</button>
+          </div>
+
+          <label class="field-label-mini" data-tr="Boyut" data-en="Size">Size</label>
+          <div class="bicem-satiri" id="btnBoyutSatiri">
+            <button class="bicem-dugme" data-boyut="kucuk" data-tr="Küçük" data-en="Small">Small</button>
+            <button class="bicem-dugme aktif" data-boyut="orta" data-tr="Orta" data-en="Medium">Medium</button>
+            <button class="bicem-dugme" data-boyut="buyuk" data-tr="Büyük" data-en="Large">Large</button>
+          </div>
+
+          <hr class="rule">
+
+          <div class="renk-satiri">
+            <div class="renk-alani"><label data-tr="Renk 1" data-en="Color 1">Color 1</label><input type="color" id="btnRenk1Girdi" value="#0089c4"></div>
+            <div class="renk-alani"><label data-tr="Renk 2" data-en="Color 2">Color 2</label><input type="color" id="btnRenk2Girdi" value="#00aff0"></div>
+          </div>
+          <div class="palet-satiri" id="btnPaletSatiri"></div>
+
+          <hr class="rule">
+
+          <hr class="rule">
+
+          <div class="anahtar-satiri">
+            <span class="anahtar-etiket" data-tr="Yazıyı Göster" data-en="Show Text">Show Text</span>
+            <div class="anahtar acik" id="btnYaziGosterAnahtari"><div class="anahtar-topuz"></div></div>
+          </div>
+          <div class="field-select">
+            <label data-tr="Buton Yazısı" data-en="Button Text">Button Text</label>
+            <input type="text" id="btnYaziGirdi" value="Devam Et" maxlength="30">
+          </div>
+
+          <div class="field-select">
+            <label data-tr="İkon (opsiyonel emoji)" data-en="Icon (optional emoji)">Icon (optional emoji)</label>
+            <input type="text" id="btnIkonGirdi" value="→" maxlength="4">
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- RIGHT: PREVIEW + CODE -->
+      <div class="right-col">
+
+        <section class="card">
+          <div class="panel-title" data-tr="Canlı Önizleme" data-en="Live Preview">Live Preview</div>
+          <div class="panel-desc" data-tr="Panel ve buton, ayarlarınla anlık güncellenir." data-en="The panel and button update instantly as you adjust settings.">The panel and button update instantly as you adjust settings.</div>
+          <div class="ui-onizleme-zemin">
+            <div id="uiOnizlemePanel">
+              <h3 id="uiOnizlemeBaslik"></h3>
+              <p id="uiOnizlemeMetin"></p>
+              <button id="uiOnizlemeButon"></button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="primary full" id="uiPngIndirDugme" data-tr="⇓ Paneli PNG olarak indir" data-en="⇓ Download panel as PNG">⇓ Download panel as PNG</button>
+            <button class="full" id="uiButonPngIndirDugme" data-tr="⇓ Sadece Butonu PNG olarak indir" data-en="⇓ Download button only as PNG">⇓ Download button only as PNG</button>
+          </div>
+          <div class="panel-desc" style="margin:8px 0 0;" data-tr="PNG'ler saydam arka planla dışa aktarılır — Unity, Photoshop veya herhangi bir oyun motoruna doğrudan sürükleyip bırakabilirsin." data-en="PNGs export with a transparent background — drop them straight into Unity, Photoshop, or any game engine.">PNGs export with a transparent background — drop them straight into Unity, Photoshop, or any game engine.</div>
+        </section>
+
+        <section class="card">
+          <div class="panel-title" data-tr="Kod Çıktısı" data-en="Code Output">Code Output</div>
+          <div class="panel-desc" data-tr="Kendi projene kopyala-yapıştır." data-en="Copy-paste into your own project.">Copy-paste into your own project.</div>
+
+          <div class="sekme-satiri" id="uiKodSekmeSatiri">
+            <button class="sekme-dugme aktif" data-kod="css">CSS</button>
+            <button class="sekme-dugme" data-kod="html">HTML</button>
+          </div>
+
+          <pre class="kod-blok" id="uiKodCSS" data-kodpanel="css"></pre>
+          <pre class="kod-blok" id="uiKodHTML" data-kodpanel="html" style="display:none;"></pre>
+
+          <div class="btn-row">
+            <button class="full" id="uiKodKopyalaDugme" data-tr="📋 Kodu Kopyala" data-en="📋 Copy Code">📋 Copy Code</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <div id="gradyanTasarimBolumu" style="display:none;">
+    <div class="grid">
+
+      <!-- LEFT: GRADYAN TASARIM -->
+      <section class="card">
+        <div class="panel-title" data-tr="Gradyan Tasarımı" data-en="Gradient Design">Gradient Design</div>
+        <div class="panel-desc" data-tr="Renkleri, açıyı ve tipi seç — arka planın anlık güncellenir." data-en="Choose colors, angle, and type — your background updates instantly.">Choose colors, angle, and type — your background updates instantly.</div>
+
+        <label class="field-label-mini" data-tr="Gradyan Tipi" data-en="Gradient Type">Gradient Type</label>
+        <div class="tip-izgara" id="gradyanTipSatiri"></div>
+
+        <div class="field-select" id="gradyanAciAlani">
+          <label data-tr="Açı" data-en="Angle">Angle</label>
+          <input type="range" id="gradyanAciKaydirici" min="0" max="360" value="135">
+          <div class="kalinlik-deger"><span id="gradyanAciDeger">135</span>°</div>
+        </div>
+
+        <button type="button" class="full" id="gradyanKaristirDugme" style="display:none; margin-bottom:14px;" data-tr="🔀 Yerleşimi Karıştır" data-en="🔀 Shuffle Layout">🔀 Shuffle Layout</button>
+
+        <div class="field-select">
+          <label data-tr="Renkler" data-en="Colors">Colors</label>
+          <div class="gradyan-renk-satiri" id="gradyanRenkListesi"></div>
+          <button type="button" class="gradyan-renk-ekle" id="gradyanRenkEkleDugme" data-tr="+ Renk Ekle" data-en="+ Add Color">+ Add Color</button>
+          <div class="palet-satiri" id="gradyanPaletSatiri"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT -->
+      <div class="right-col">
+
+        <section class="card">
+          <div class="panel-title" data-tr="Canlı Önizleme" data-en="Live Preview">Live Preview</div>
+          <div class="panel-desc" data-tr="Seçtiğin renk, açı ve boyutla anlık güncellenir." data-en="Updates instantly with your chosen colors, angle, and size.">Updates instantly with your chosen colors, angle, and size.</div>
+          <div class="onizleme-kutu"><div id="gradyanOnizlemeAlani"></div></div>
+          <div class="onizleme-alt">
+            <span class="onizleme-etiket" id="gradyanOnizlemeAdi">LinkedIn Background</span>
+            <span class="onizleme-olcu" id="gradyanOnizlemeOlcu">1584 × 396 px</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="panel-title" data-tr="Boyut &amp; Dışa Aktarma" data-en="Size &amp; Export">Size &amp; Export</div>
+          <div class="panel-desc" data-tr="Hazır ölçülerden seç ya da özel boyut gir." data-en="Choose a preset size or enter a custom size.">Choose a preset size or enter a custom size.</div>
+
+          <div class="boyut-izgara" id="gradyanBoyutIzgara"></div>
+
+          <div class="ozel-boyut">
+            <input type="number" id="gradyanGenislikGirdi" value="1584" min="16" max="4096">
+            <span class="carpi">×</span>
+            <input type="number" id="gradyanYukseklikGirdi" value="396" min="16" max="4096">
+            <span class="carpi">px</span>
+          </div>
+
+          <div class="btn-row">
+            <button class="primary full" id="gradyanPngIndirDugme" data-tr="⇓ PNG olarak indir" data-en="⇓ Download as PNG">⇓ Download as PNG</button>
+            <button class="full" id="gradyanSvgIndirDugme" data-tr="⇓ SVG olarak indir" data-en="⇓ Download as SVG">⇓ Download as SVG</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DİL (i18n) ============ */
+let UI_LANG = 'en'; // varsayılan: İngilizce / default: English
+
+function ad(nesne){
+  return UI_LANG === 'tr' ? nesne.ad : (nesne.adEn || nesne.ad);
+}
+function msg(tr, en){
+  return UI_LANG === 'tr' ? tr : en;
+}
+
+function dilMetinleriUygula(){
+  document.documentElement.lang = UI_LANG;
+  document.querySelectorAll('[data-tr]').forEach(el=>{
+    const deger = UI_LANG === 'tr' ? el.dataset.tr : el.dataset.en;
+    if(deger !== undefined) el.textContent = deger;
+  });
+  document.querySelectorAll('[data-tr-ph]').forEach(el=>{
+    const deger = UI_LANG === 'tr' ? el.dataset.trPh : el.dataset.enPh;
+    if(deger !== undefined) el.placeholder = deger;
+  });
+  document.querySelectorAll('[data-tr-title]').forEach(el=>{
+    const deger = UI_LANG === 'tr' ? el.dataset.trTitle : el.dataset.enTitle;
+    if(deger !== undefined) el.title = deger;
+  });
+}
+
+/* ============ KATMULL-ROM TABANLI DİNAMİK KALP GEOMETRİSİ ============ */
+const VARSAYILAN_NOKTALAR = {
+  alt:    [130, 232],
+  solDis: [24, 98],
+  solUst: [84, 32],
+  notch:  [130, 68],
+  sagUst: [176, 32],
+  sagDis: [236, 98],
+};
+const VARSAYILAN_SIRASI = ['alt','solDis','solUst','notch','sagUst','sagDis'];
+
+function noktalariKopyala(n, sira){
+  const kopya = {};
+  sira.forEach(k => kopya[k] = [n[k][0], n[k][1]]);
+  return kopya;
+}
+
+function catmullRomSegmentleri(noktaDizisi, gerginlik){
+  const n = noktaDizisi.length;
+  const segmentler = [];
+  for(let i=0;i<n;i++){
+    const p0 = noktaDizisi[(i-1+n)%n];
+    const p1 = noktaDizisi[i];
+    const p2 = noktaDizisi[(i+1)%n];
+    const p3 = noktaDizisi[(i+2)%n];
+    const cp1 = [ p1[0] + (p2[0]-p0[0])/6*gerginlik, p1[1] + (p2[1]-p0[1])/6*gerginlik ];
+    const cp2 = [ p2[0] - (p3[0]-p1[0])/6*gerginlik, p2[1] - (p3[1]-p1[1])/6*gerginlik ];
+    segmentler.push([p1, cp1, cp2, p2]);
+  }
+  return segmentler;
+}
+
+function segmentlerdenPathD(segmentler){
+  let d = `M${segmentler[0][0][0]},${segmentler[0][0][1]} `;
+  segmentler.forEach(seg=>{
+    const [p1,cp1,cp2,p2] = seg;
+    d += `C${cp1[0].toFixed(2)},${cp1[1].toFixed(2)} ${cp2[0].toFixed(2)},${cp2[1].toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)} `;
+  });
+  return d + 'Z';
+}
+
+function kubikNokta(p0,p1,p2,p3,t){
+  const mt=1-t;
+  const x = mt*mt*mt*p0[0] + 3*mt*mt*t*p1[0] + 3*mt*t*t*p2[0] + t*t*t*p3[0];
+  const y = mt*mt*mt*p0[1] + 3*mt*mt*t*p1[1] + 3*mt*t*t*p2[1] + t*t*t*p3[1];
+  return [x,y];
+}
+
+function segmentlerdenNoktaOrneklerUret(segmentler, adetSegment){
+  const noktalar=[];
+  segmentler.forEach(seg=>{
+    const [p0,cp1,cp2,p3] = seg;
+    for(let i=0;i<adetSegment;i++){
+      noktalar.push(kubikNokta(p0,cp1,cp2,p3, i/adetSegment));
+    }
+  });
+  return noktalar;
+}
+
+function kacisXML(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ============ STİL TANIMLARI & FONT HARİTASI ============ */
+const STIL_LISTESI = [
+  {id:'classic', ad:'Klasik Çizgi', adEn:'Classic Outline', kalinlik:22},
+  {id:'solid',   ad:'Dolu',         adEn:'Solid',           kalinlik:22},
+  {id:'thin',    ad:'İnce Çizgi',   adEn:'Thin Outline',    kalinlik:9},
+  {id:'bold',    ad:'Kalın Çizgi',  adEn:'Bold Outline',    kalinlik:36},
+  {id:'duotone', ad:'Katmanlı',     adEn:'Duotone',         kalinlik:20},
+  {id:'dotted',  ad:'Noktalı',      adEn:'Dotted',          kalinlik:18},
+  {id:'split',   ad:'İki Renkli',   adEn:'Two-Tone',        kalinlik:22},
+];
+
+/* ============ TEMEL ŞEKİLLER ============ */
+// 'dinamik': kalp — nokta editörü / daire+çizgi yöntemiyle canlı oluşturulur (mevcut sistem).
+// 'sabit'  : diğer 10 şekil — viewBox 0 0 260 260 üzerinde önceden tanımlanmış, sabit path'ler.
+//            Her biri STIL_LISTESI'ndeki tüm stillerle (dolu, çizgi, noktalı, iki renkli vb.) uyumludur.
+const TEMEL_SEKILLER = [
+  { id:'kalp',     ad:'Kalp',      adEn:'Heart',            tip:'dinamik' },
+  { id:'kitap',    ad:'Kitap',     adEn:'Book',             tip:'sabit', path:'M40,75 C40,63 55,58 72,62 L128,78 L128,214 C110,204 70,198 40,208 Z M220,75 C220,63 205,58 188,62 L132,78 L132,214 C150,204 190,198 220,208 Z' },
+  { id:'buyutec',  ad:'Büyüteç',   adEn:'Magnifier',        tip:'sabit', path:'M158,100 A58,58 0 1,0 42,100 A58,58 0 1,0 158,100 Z M144,100 A44,44 0 1,1 56,100 A44,44 0 1,1 144,100 Z M130.41,151.62 L151.62,130.41 L218.79,197.58 L197.58,218.79 Z' },
+  { id:'mikrofon', ad:'Mikrofon',  adEn:'Microphone',       tip:'sabit', path:'M95,40 A35,35 0 0,1 165,40 L165,120 A35,35 0 0,1 95,120 Z M60,118 A70,70 0 0,0 200,118 L186,112 A56,56 0 0,1 74,112 Z M124,175 L136,175 L136,222 L124,222 Z M90,222 L170,222 L170,234 L90,234 Z' },
+  { id:'yildiz',   ad:'Yıldız',    adEn:'Star',             tip:'sabit', path:'M130,25 L154.69,96.02 L229.86,97.55 L169.94,142.98 L191.72,214.95 L130,172 L68.28,214.95 L90.06,142.98 L30.14,97.55 L105.31,96.02 Z' },
+  { id:'ay',       ad:'Ay (Hilal)', adEn:'Moon (Crescent)', tip:'sabit', path:'M225,130 A95,95 0 1,1 35,130 A95,95 0 1,1 225,130 Z M90,105 A82,82 0 1,1 254,105 A82,82 0 1,1 90,105 Z' },
+  { id:'bulut',    ad:'Bulut',     adEn:'Cloud',            tip:'sabit', path:'M60,160 A38,38 0 1,1 66,86 A48,48 0 0,1 158,68 A42,42 0 0,1 210,120 A34,34 0 0,1 200,160 Z' },
+  { id:'simsek',   ad:'Şimşek',    adEn:'Lightning',        tip:'sabit', path:'M150,20 L70,150 L122,150 L105,240 L200,105 L145,105 Z' },
+  { id:'kalkan',   ad:'Kalkan',    adEn:'Shield',           tip:'sabit', path:'M130,25 C170,45 205,55 225,55 C225,140 210,205 130,240 C50,205 35,140 35,55 C55,55 90,45 130,25 Z' },
+  { id:'elmas',    ad:'Elmas',     adEn:'Diamond',          tip:'sabit', path:'M130,20 L205,85 L170,240 L90,240 L55,85 Z' },
+  { id:'tac',      ad:'Taç',       adEn:'Crown',            tip:'sabit', path:'M45,215 L45,110 L85,150 L130,80 L175,150 L215,110 L215,215 Z' },
+  { id:'capa',     ad:'Çapa',      adEn:'Anchor',           tip:'sabit', path:'M152,42 A22,22 0 1,0 108,42 A22,22 0 1,0 152,42 Z M141,42 A11,11 0 1,1 119,42 A11,11 0 1,1 141,42 Z M122,64 L138,64 L138,150 L122,150 Z M85,95 L175,95 L175,111 L85,111 Z M208,150 A78,78 0 0,1 52,150 L60,120 L68,150 A62,62 0 0,0 192,150 L200,120 L208,150 Z' },
+  { id:'ciftcicapasi', ad:'Çiftçi Çapası', adEn:'Hoe',       tip:'sabit', path:'M167.48,18.98 L241.02,92.52 L218.39,115.15 L144.85,41.61 Z M173.13,69.90 L190.10,86.87 L69.19,207.78 L52.22,190.81 Z' },
+  { id:'kilic',    ad:'Kılıç',     adEn:'Sword',            tip:'sabit', path:'M211.32,48.68 L194.35,88.28 L134.24,148.38 L111.62,125.76 L171.72,65.65 Z M98.18,112.32 L147.68,161.82 L139.19,170.31 L89.69,120.81 Z M105.96,137.07 L122.93,154.04 L81.92,195.05 L64.95,178.08 Z M60.70,173.84 L86.16,199.30 L74.85,210.61 L49.39,185.15 Z' },
+  { id:'kazma',    ad:'Kazma',     adEn:'Pickaxe',          tip:'sabit', path:'M113.74,11.91 L145.56,18.28 L241.72,114.44 L248.09,146.26 L220.51,138.49 L121.51,39.49 Z M172.43,70.60 L189.40,87.57 L73.43,203.54 L56.46,186.57 Z' },
+  { id:'yaprak',   ad:'Yaprak',    adEn:'Leaf',             tip:'sabit', path:'M130,28 A129.04,129.04 0 0,1 130,232 A129.04,129.04 0 0,1 130,28 Z M128,60 L132,60 L132,210 L128,210 Z M122,222 L138,222 L138,242 L122,242 Z' },
+  { id:'agac',     ad:'Ağaç',      adEn:'Tree',             tip:'sabit', path:'M130,38 L168,112 L92,112 Z M130,92 L192,182 L68,182 Z M116,182 L144,182 L144,228 L116,228 Z' },
+  { id:'gunes',    ad:'Güneş',     adEn:'Sun',              tip:'sabit', path:'M82,130 A48,48 0 1,0 178,130 A48,48 0 1,0 82,130 Z M188,139 L230,130 L188,121 Z M164.65,177.38 L200.71,200.71 L177.38,164.65 Z M121,188 L130,230 L139,188 Z M82.62,164.65 L59.29,200.71 L95.35,177.38 Z M72,121 L30,130 L72,139 Z M95.35,82.62 L59.29,59.29 L82.62,95.35 Z M139,72 L130,30 L121,72 Z M177.38,95.35 L200.71,59.29 L164.65,82.62 Z' },
+  { id:'kartanesi',ad:'Kar Tanesi',adEn:'Snowflake',        tip:'sabit', path:'M130,135 L230,135 L230,125 L130,125 Z M187.29,126.72 L205.32,139.34 L200.73,145.9 L182.71,133.28 Z M182.71,126.72 L200.73,114.1 L205.32,120.66 L187.29,133.28 Z M212.29,126.72 L230.32,139.34 L225.73,145.9 L207.71,133.28 Z M207.71,126.72 L225.73,114.1 L230.32,120.66 L212.29,133.28 Z M125.67,132.5 L175.67,219.1 L184.33,214.1 L134.33,127.5 Z M161.48,177.98 L159.57,199.9 L151.6,199.2 L153.52,177.28 Z M159.19,174.01 L179.13,183.3 L175.75,190.55 L155.81,181.26 Z M173.98,199.63 L172.07,221.55 L164.1,220.85 L166.02,198.93 Z M171.69,195.66 L191.63,204.95 L188.25,212.2 L168.31,202.91 Z M125.67,127.5 L75.67,214.1 L84.33,219.1 L134.33,132.5 Z M104.19,181.26 L84.25,190.55 L80.87,183.3 L100.81,174.01 Z M106.48,177.28 L108.4,199.2 L100.43,199.9 L98.52,177.98 Z M91.69,202.91 L71.75,212.2 L68.37,204.95 L88.31,195.66 Z M93.98,198.93 L95.9,220.85 L87.93,221.55 L86.02,199.63 Z M130,125 L30,125 L30,135 L130,135 Z M72.71,133.28 L54.68,120.66 L59.27,114.1 L77.29,126.72 Z M77.29,133.28 L59.27,145.9 L54.68,139.34 L72.71,126.72 Z M47.71,133.28 L29.68,120.66 L34.27,114.1 L52.29,126.72 Z M52.29,133.28 L34.27,145.9 L29.68,139.34 L47.71,126.72 Z M134.33,127.5 L84.33,40.9 L75.67,45.9 L125.67,132.5 Z M98.52,82.02 L100.43,60.1 L108.4,60.8 L106.48,82.72 Z M100.81,85.99 L80.87,76.7 L84.25,69.45 L104.19,78.74 Z M86.02,60.37 L87.93,38.45 L95.9,39.15 L93.98,61.07 Z M88.31,64.34 L68.37,55.05 L71.75,47.8 L91.69,57.09 Z M134.33,132.5 L184.33,45.9 L175.67,40.9 L125.67,127.5 Z M155.81,78.74 L175.75,69.45 L179.13,76.7 L159.19,85.99 Z M153.52,82.72 L151.6,60.8 L159.57,60.1 L161.48,82.02 Z M168.31,57.09 L188.25,47.8 L191.63,55.05 L171.69,64.34 Z M166.02,61.07 L164.1,39.15 L172.07,38.45 L173.98,60.37 Z' },
+  { id:'ok',       ad:'Ok',        adEn:'Arrow',            tip:'sabit', path:'M130,26 L186,110 L148,110 L148,236 L112,236 L112,110 L74,110 Z' },
+  { id:'disli',    ad:'Dişli',     adEn:'Gear',             tip:'sabit', path:'M110.1,52.51 L111.43,23.61 L148.57,23.61 L149.9,52.51 L170.72,61.14 L192.1,41.64 L218.36,67.9 L198.86,89.28 L207.49,110.1 L236.39,111.43 L236.39,148.57 L207.49,149.9 L198.86,170.72 L218.36,192.1 L192.1,218.36 L170.72,198.86 L149.9,207.49 L148.57,236.39 L111.43,236.39 L110.1,207.49 L89.28,198.86 L67.9,218.36 L41.64,192.1 L61.14,170.72 L52.51,149.9 L23.61,148.57 L23.61,111.43 L52.51,110.1 L61.14,89.28 L41.64,67.9 L67.9,41.64 L89.28,61.14 Z M88,130 A42,42 0 1,0 172,130 A42,42 0 1,0 88,130 Z' },
+  { id:'anahtar',  ad:'Anahtar',   adEn:'Key',              tip:'sabit', path:'M24,130 A40,40 0 1,0 104,130 A40,40 0 1,0 24,130 Z M42,130 A22,22 0 1,1 86,130 A22,22 0 1,1 42,130 Z M104,118 L224,118 L224,142 L104,142 Z M150,142 L166,142 L166,168 L150,168 Z M176,142 L192,142 L192,180 L176,180 Z M202,142 L218,142 L218,162 L202,162 Z' },
+  { id:'ampul',    ad:'Ampul',     adEn:'Lightbulb',        tip:'sabit', path:'M78,108 A52,52 0 1,0 182,108 A52,52 0 1,0 78,108 Z M104,150 L156,150 L150,190 L110,190 Z M112,192 L148,192 L148,202 L112,202 Z M112,206 L148,206 L148,216 L112,216 Z M118,220 L142,220 L142,234 L118,234 Z' },
+  { id:'semsiye',  ad:'Şemsiye',   adEn:'Umbrella',         tip:'sabit', path:'M40,132 A90,90 0 0,1 220,132 L196,146 L172,128 L148,146 L130,128 L112,146 L88,128 L64,146 Z M125,132 L135,132 L135,218 L125,218 Z M96,218 A30,30 0 0,0 135,224 L127,214 A18,18 0 0,1 106,210 Z' },
+  { id:'dalga',    ad:'Dalga',     adEn:'Wave',             tip:'sabit', path:'M40,76 A195.09,195.09 0 0,1 220,76 A195.09,195.09 0 0,1 40,76 Z M40,146 A195.09,195.09 0 0,1 220,146 A195.09,195.09 0 0,1 40,146 Z M40,216 A195.09,195.09 0 0,1 220,216 A195.09,195.09 0 0,1 40,216 Z' },
+  { id:'dag',      ad:'Dağ',       adEn:'Mountain',         tip:'sabit', path:'M85,64 L160,214 L20,214 Z M186,104 L251,214 L121,214 Z' },
+  { id:'bayrak',   ad:'Bayrak',    adEn:'Flag',             tip:'sabit', path:'M56,30 L72,30 L72,226 L56,226 Z M72,42 L206,42 L172,80 L206,118 L72,118 Z' },
+  { id:'kamera',   ad:'Kamera',    adEn:'Camera',           tip:'sabit', path:'M92,60 L168,60 L168,94 L92,94 Z M30,96 L230,96 L230,216 L30,216 Z M84,156 A46,46 0 1,0 176,156 A46,46 0 1,0 84,156 Z M102,156 A28,28 0 1,1 158,156 A28,28 0 1,1 102,156 Z M174,110 L206,110 L206,130 L174,130 Z' },
+  { id:'fincan',   ad:'Fincan',    adEn:'Coffee Cup',       tip:'sabit', path:'M64,84 L196,84 L178,206 L82,206 Z M196,102 A38,38 0 0,1 196,178 L196,160 A20,20 0 0,0 196,120 Z M50,224 A235.57,235.57 0 0,1 210,224 A235.57,235.57 0 0,1 50,224 Z' },
+  { id:'hediye',   ad:'Hediye',    adEn:'Gift',             tip:'sabit', path:'M46,108 L214,108 L214,232 L46,232 Z M34,84 L226,84 L226,112 L34,112 Z M114,84 L146,84 L146,232 L114,232 Z M46,148 L214,148 L214,172 L46,172 Z M130,84 L92,44 L76,64 L122,84 Z M130,84 L168,44 L184,64 L138,84 Z M118,74 L142,74 L142,92 L118,92 Z' },
+  { id:'nota',     ad:'Nota',      adEn:'Music Note',       tip:'sabit', path:'M68,196 A34,26 0 1,0 136,196 A34,26 0 1,0 68,196 Z M130,56 L148,56 L148,204 L130,204 Z M148,56 L202,90 L188,124 L148,100 Z' },
+  { id:'zarf',     ad:'Zarf',      adEn:'Envelope',         tip:'sabit', path:'M36,72 L130,138 L224,72 L224,196 L36,196 Z' },
+  { id:'pusula',   ad:'Pusula',    adEn:'Compass',          tip:'sabit', path:'M34,130 A96,96 0 1,0 226,130 A96,96 0 1,0 34,130 Z M50,130 A80,80 0 1,1 210,130 A80,80 0 1,1 50,130 Z M130,68 L150,130 L130,138 L110,130 Z M130,192 L150,130 L130,122 L110,130 Z M122,18 L138,18 L138,44 L122,44 Z M122,216 L138,216 L138,242 L122,242 Z M18,122 L44,122 L44,138 L18,138 Z M216,122 L242,122 L242,138 L216,138 Z' },
+  { id:'roket',    ad:'Roket',     adEn:'Rocket',           tip:'sabit', path:'M130,34 L160,104 L100,104 Z M100,104 L160,104 L152,192 L108,192 Z M108,148 L64,214 L110,196 Z M152,148 L196,214 L150,196 Z M112,192 L130,232 L148,192 Z M114,140 A16,16 0 1,0 146,140 A16,16 0 1,0 114,140 Z M121,140 A9,9 0 1,1 139,140 A9,9 0 1,1 121,140 Z' },
+  { id:'pati',     ad:'Pati',      adEn:'Paw',              tip:'sabit', path:'M78,172 A52,40 0 1,0 182,172 A52,40 0 1,0 78,172 Z M48,110 A24,30 0 1,0 96,110 A24,30 0 1,0 48,110 Z M102,84 A24,30 0 1,0 150,84 A24,30 0 1,0 102,84 Z M156,104 A24,30 0 1,0 204,104 A24,30 0 1,0 156,104 Z M184,150 A22,28 0 1,0 228,150 A22,28 0 1,0 184,150 Z' },
+];
+
+// opentypeUrl: Fontsource statik WOFF linkleri - CORS hatası vermez, her cihazda çalışır
+const FONT_PAIRS = [
+  {id:'sora',         ad:'Sora',               weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/sora@5.0.8/files/sora-latin-700-normal.woff',               display:'"Sora", sans-serif'},
+  {id:'quicksand',    ad:'Quicksand',          weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/quicksand@5.0.8/files/quicksand-latin-700-normal.woff',       display:'"Quicksand", sans-serif'},
+  {id:'fraunces',     ad:'Fraunces',           weight:600, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.0.8/files/fraunces-latin-600-normal.woff',         display:'"Fraunces", serif'},
+  {id:'playfair',     ad:'Playfair Display',   weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.0.8/files/playfair-display-latin-700-normal.woff', display:'"Playfair Display", serif'},
+  {id:'cormorant',    ad:'Cormorant Garamond', weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.8/files/cormorant-garamond-latin-700-normal.woff', display:'"Cormorant Garamond", serif'},
+  {id:'jost',         ad:'Jost',               weight:600, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/jost@5.0.8/files/jost-latin-600-normal.woff',                 display:'"Jost", sans-serif'},
+  {id:'spacegrotesk', ad:'Space Grotesk',      weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.8/files/space-grotesk-latin-700-normal.woff', display:'"Space Grotesk", sans-serif'},
+  {id:'bebas',        ad:'Bebas Neue',         weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/bebas-neue@5.0.8/files/bebas-neue-latin-400-normal.woff',     display:'"Bebas Neue", sans-serif'},
+  {id:'plexserif',    ad:'IBM Plex Serif',     weight:600, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-serif@5.0.8/files/ibm-plex-serif-latin-600-normal.woff', display:'"IBM Plex Serif", serif'},
+  {id:'poppins',      ad:'Poppins',            weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.0.8/files/poppins-latin-700-normal.woff',             display:'"Poppins", sans-serif'},
+  {id:'montserrat',   ad:'Montserrat',         weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.8/files/montserrat-latin-700-normal.woff',       display:'"Montserrat", sans-serif'},
+  {id:'nunito',       ad:'Nunito',             weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.0.8/files/nunito-latin-700-normal.woff',               display:'"Nunito", sans-serif'},
+  {id:'raleway',      ad:'Raleway',            weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/raleway@5.0.8/files/raleway-latin-700-normal.woff',             display:'"Raleway", sans-serif'},
+  {id:'oswald',       ad:'Oswald',             weight:600, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/oswald@5.0.8/files/oswald-latin-600-normal.woff',               display:'"Oswald", sans-serif'},
+  {id:'merriweather', ad:'Merriweather',       weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/merriweather@5.0.8/files/merriweather-latin-700-normal.woff',   display:'"Merriweather", serif'},
+  {id:'lora',         ad:'Lora',               weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/lora@5.0.8/files/lora-latin-700-normal.woff',                   display:'"Lora", serif'},
+  {id:'dmserif',      ad:'DM Serif Display',   weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/dm-serif-display@5.0.8/files/dm-serif-display-latin-400-normal.woff', display:'"DM Serif Display", serif'},
+  {id:'abril',        ad:'Abril Fatface',      weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/abril-fatface@5.0.8/files/abril-fatface-latin-400-normal.woff', display:'"Abril Fatface", serif'},
+  {id:'pacifico',     ad:'Pacifico',           weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/pacifico@5.0.8/files/pacifico-latin-400-normal.woff',           display:'"Pacifico", cursive'},
+  {id:'caveat',       ad:'Caveat',             weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/caveat@5.0.8/files/caveat-latin-700-normal.woff',               display:'"Caveat", cursive'},
+  {id:'dancingscript',ad:'Dancing Script',     weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/dancing-script@5.0.8/files/dancing-script-latin-700-normal.woff', display:'"Dancing Script", cursive'},
+  {id:'breeserif',    ad:'Bree Serif',         weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/bree-serif@5.0.8/files/bree-serif-latin-400-normal.woff',       display:'"Bree Serif", serif'},
+  {id:'righteous',    ad:'Righteous',          weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/righteous@5.0.8/files/righteous-latin-400-normal.woff',         display:'"Righteous", sans-serif'},
+  {id:'archivoblack', ad:'Archivo Black',      weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/archivo-black@5.0.8/files/archivo-black-latin-400-normal.woff', display:'"Archivo Black", sans-serif'},
+  {id:'josefinsans',  ad:'Josefin Sans',       weight:600, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/josefin-sans@5.0.8/files/josefin-sans-latin-600-normal.woff',   display:'"Josefin Sans", sans-serif'},
+  {id:'comfortaa',    ad:'Comfortaa',          weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/comfortaa@5.0.8/files/comfortaa-latin-700-normal.woff',         display:'"Comfortaa", sans-serif'},
+  {id:'vollkorn',     ad:'Vollkorn',           weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/vollkorn@5.0.8/files/vollkorn-latin-700-normal.woff',           display:'"Vollkorn", serif'},
+  {id:'librebaskerville', ad:'Libre Baskerville', weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/libre-baskerville@5.0.8/files/libre-baskerville-latin-700-normal.woff', display:'"Libre Baskerville", serif'},
+  {id:'kalam',        ad:'Kalam',              weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/kalam@5.0.8/files/kalam-latin-700-normal.woff',                 display:'"Kalam", cursive'},
+  {id:'pressstart2p', ad:'Press Start 2P',     weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5.0.8/files/press-start-2p-latin-400-normal.woff', display:'"Press Start 2P", monospace'},
+  {id:'vt323',        ad:'VT323',              weight:400, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/vt323@5.0.8/files/vt323-latin-400-normal.woff',                 display:'"VT323", monospace'},
+  {id:'silkscreen',   ad:'Silkscreen',         weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/silkscreen@5.0.8/files/silkscreen-latin-700-normal.woff',       display:'"Silkscreen", monospace'},
+  {id:'pixelifysans', ad:'Pixelify Sans',      weight:700, opentypeUrl:'https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5.0.5/files/pixelify-sans-latin-700-normal.woff', display:'"Pixelify Sans", monospace'},
+];
+
+const PALET_LISTESI = [
+  {ad:'Mavi', adEn:'Blue', renk1:'#0089c4', renk2:'#00aff0'},
+  {ad:'Pembe', adEn:'Pink', renk1:'#C2185B', renk2:'#F06292'},
+  {ad:'Mor', adEn:'Purple', renk1:'#6A1B9A', renk2:'#AB47BC'},
+  {ad:'Mercan', adEn:'Coral', renk1:'#E64A19', renk2:'#FF8A65'},
+  {ad:'Mono', adEn:'Mono', renk1:'#1A1A2E', renk2:'#4A4A6A'},
+  {ad:'Zümrüt', adEn:'Emerald', renk1:'#00695C', renk2:'#26A69A'},
+  {ad:'Altın', adEn:'Gold', renk1:'#B8860B', renk2:'#FFD54F'},
+  {ad:'Turkuaz', adEn:'Turquoise', renk1:'#00838F', renk2:'#4DD0E1'},
+  {ad:'Kırmızı', adEn:'Crimson', renk1:'#B71C1C', renk2:'#EF5350'},
+  {ad:'Lavanta', adEn:'Lavender', renk1:'#7E57C2', renk2:'#D1C4E9'},
+  {ad:'Zeytin', adEn:'Olive', renk1:'#6B7A3D', renk2:'#A9BA6B'},
+  {ad:'Antrasit', adEn:'Charcoal', renk1:'#37474F', renk2:'#78909C'},
+  {ad:'Krem', adEn:'Cream', renk1:'#E1C481', renk2:'#F8E7C1'},
+  {ad:'Gümüş Beyazı', adEn:'Silver White', renk1:'#9FA9B2', renk2:'#E2E5E8'},
+  {ad:'Pudra Pembe', adEn:'Powder Pink', renk1:'#E089A3', renk2:'#F7C4D1'},
+  {ad:'Bebek Mavisi', adEn:'Baby Blue', renk1:'#79AADB', renk2:'#BED9F1'},
+  {ad:'Nane Yeşili', adEn:'Soft Mint', renk1:'#77C09E', renk2:'#C4EAD9'},
+  {ad:'Yumuşak Lila', adEn:'Soft Lilac', renk1:'#A880D1', renk2:'#DAC2EF'},
+  {ad:'Şeftali', adEn:'Peach', renk1:'#EDA060', renk2:'#FBD3B0'},
+  {ad:'Somon', adEn:'Soft Salmon', renk1:'#E38473', renk2:'#F9C0B4'},
+  {ad:'Bej', adEn:'Beige', renk1:'#BEA570', renk2:'#E7D8BB'},
+  {ad:'Açık Gri', adEn:'Soft Gray', renk1:'#959DA5', renk2:'#D4D8DC'},
+];
+
+const BOYUT_ONAYARLARI = [
+  {id:'icon192',  ad:'İkon',        adEn:'Icon',              w:192,  h:192, maskable:false, yazi:false},
+  {id:'icon512',  ad:'İkon Büyük',  adEn:'Large Icon',        w:512,  h:512, maskable:false, yazi:false},
+  {id:'maskable', ad:'Maskable',    adEn:'Maskable',          w:512,  h:512, maskable:true,  yazi:false},
+  {id:'apple',    ad:'Apple Touch', adEn:'Apple Touch',       w:180,  h:180, maskable:false, yazi:false},
+  {id:'favicon',  ad:'Favicon',     adEn:'Favicon',           w:32,   h:32,  maskable:false, yazi:false},
+  {id:'tamlogo',  ad:'Tam Logo',    adEn:'Full Logo',         w:1200, h:348, maskable:false, yazi:true},
+  {id:'rozet',    ad:'Rozet',       adEn:'Badge',             w:800,  h:800, maskable:false, yazi:true},
+  {id:'wp-masaustu', ad:'Duvar Kağıdı — Masaüstü', adEn:'Wallpaper — Desktop', w:1920, h:1080, maskable:false, yazi:true, duvarKagidi:true},
+  {id:'wp-4k',        ad:'Duvar Kağıdı — 4K',       adEn:'Wallpaper — 4K',      w:3840, h:2160, maskable:false, yazi:true, duvarKagidi:true},
+  {id:'wp-telefon',   ad:'Duvar Kağıdı — Telefon',  adEn:'Wallpaper — Phone',   w:1170, h:2532, maskable:false, yazi:true, duvarKagidi:true},
+];
+
+/* ============ DURUM ============ */
+let durum = {
+  emojiModu: false,
+  emoji: '❤️',
+  temelSekil:'kalp',
+  sekil:'classic',
+  renk1:'#0089c4',
+  renk2:'#00aff0',
+  kalinlik:22,
+  yaziGoster:false,
+  yaziMetni:'Gracie',
+  yerlesim:'otomatik',
+  ikonYaziBoslugu: 0,
+  ikonOlcegi: 1,
+  ikonRotasyon: 0,
+  sadeceYazi: false,
+  font:'quicksand',
+  metinBicemi:'normal',
+  harfAraligiYuzde:2,
+  metinOlcegi:1,
+  genislik:512,
+  yukseklik:512,
+  maskable:false,
+  aktifOnAyar:'icon512',
+  gelismisMod:false,
+  simetriKilitli:true,
+  gerginlik:1,
+  noktaYogunlugu:9,
+  noktalar: noktalariKopyala(VARSAYILAN_NOKTALAR, VARSAYILAN_SIRASI),
+  noktaSirasi: [...VARSAYILAN_SIRASI],
+  noktaSayaci: 1,
+  seciliNokta: null,
+  noktaEslesik: { solDis:'sagDis', solUst:'sagUst', sagDis:'solDis', sagUst:'solUst' },
+  duvarKagidiModu: false,
+  kalpModu: 'noktasal', 
+  daire: { r:62, merkezMesafe:88, merkezY:92, altUcY:232 },
+};
+
+function guncelPathVeSegment(){
+  const dizi = durum.noktaSirasi.map(k => durum.noktalar[k]);
+  const segmentler = catmullRomSegmentleri(dizi, durum.gerginlik);
+  return { d: segmentlerdenPathD(segmentler), segmentler };
+}
+
+/* ============ DAİRE + ÇİZGİ TABANLI KALP OLUŞTURMA ============ */
+const KOK2_TERS = Math.SQRT1_2;
+
+function daireCizgiNoktalariHesapla(p){
+  const {r, merkezMesafe, merkezY, altUcY} = p;
+  const cxL = 130 - merkezMesafe/2, cxR = 130 + merkezMesafe/2;
+  return {
+    cxL, cxR,
+    tangentL: [cxL - r*KOK2_TERS, merkezY + r*KOK2_TERS],
+    notchL:   [cxL + r*KOK2_TERS, merkezY - r*KOK2_TERS],
+    notchR:   [cxR - r*KOK2_TERS, merkezY - r*KOK2_TERS],
+    tangentR: [cxR + r*KOK2_TERS, merkezY + r*KOK2_TERS],
+    altUc: [130, altUcY],
+  };
+}
+
+function daireCizgiPathUret(p){
+  const n = daireCizgiNoktalariHesapla(p);
+  const f = (pt)=>`${pt[0].toFixed(2)},${pt[1].toFixed(2)}`;
+  return `M${f(n.altUc)} L${f(n.tangentL)} A${p.r.toFixed(2)},${p.r.toFixed(2)} 0 0,1 ${f(n.notchL)} L${f(n.notchR)} A${p.r.toFixed(2)},${p.r.toFixed(2)} 0 0,1 ${f(n.tangentR)} L${f(n.altUc)} Z`;
+}
+
+function daireCizgiNoktaOrnekleriUret(p, yogunluk){
+  const n = daireCizgiNoktalariHesapla(p);
+  const adet = Math.max(3, yogunluk);
+  const d2r = Math.PI/180;
+  const noktalar = [];
+  function cizgiOrnekle(a,b){
+    for(let i=0;i<adet;i++){ const t=i/adet; noktalar.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]); }
+  }
+  function yayOrnekle(cx,cy,r,baslangicDerece,bitisDerece){
+    for(let i=0;i<adet;i++){
+      const t=i/adet;
+      const aci = (baslangicDerece + (bitisDerece-baslangicDerece)*t) * d2r;
+      noktalar.push([cx + r*Math.cos(aci), cy + r*Math.sin(aci)]);
+    }
+  }
+  cizgiOrnekle(n.altUc, n.tangentL);
+  yayOrnekle(n.cxL, p.merkezY, p.r, 135, 315);
+  cizgiOrnekle(n.notchL, n.notchR);
+  yayOrnekle(n.cxR, p.merkezY, p.r, 225, 45+360);
+  cizgiOrnekle(n.tangentR, n.altUc);
+  return noktalar;
+}
+
+// Sabit (kalp-dışı) temel şekiller için: path uzunluğu boyunca eşit aralıklı noktalar üretir.
+// "Noktalı" stil ve olası ileri-düzey ihtiyaçlar için, DOM üzerinde gizli bir <path> ile ölçüm yapar.
+let _gizliPathOlcer = null;
+function sabitSekilNoktaOrnekleriUret(pathD, yogunluk){
+  if(!_gizliPathOlcer){
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const gizliSVG = document.createElementNS(svgNS, 'svg');
+    gizliSVG.style.position = 'absolute';
+    gizliSVG.style.width = '0'; gizliSVG.style.height = '0'; gizliSVG.style.overflow = 'hidden';
+    _gizliPathOlcer = document.createElementNS(svgNS, 'path');
+    gizliSVG.appendChild(_gizliPathOlcer);
+    document.body.appendChild(gizliSVG);
+  }
+  _gizliPathOlcer.setAttribute('d', pathD);
+  const uzunluk = _gizliPathOlcer.getTotalLength();
+  const adet = Math.max(24, Math.round((yogunluk||9) * 7));
+  const noktalar = [];
+  for(let i=0;i<adet;i++){
+    const p = _gizliPathOlcer.getPointAtLength((i/adet) * uzunluk);
+    noktalar.push([p.x, p.y]);
+  }
+  return noktalar;
+}
+
+function aktifTemelSekilTanimi(){
+  return TEMEL_SEKILLER.find(s=>s.id===durum.temelSekil) || TEMEL_SEKILLER[0];
+}
+
+function aktifSekilVerisi(){
+  const tanim = aktifTemelSekilTanimi();
+  if(tanim.tip === 'sabit'){
+    return { d: tanim.path, noktaOrnekleri: sabitSekilNoktaOrnekleriUret(tanim.path, durum.noktaYogunlugu) };
+  }
+  if(durum.kalpModu === 'daireCizgi'){
+    return { d: daireCizgiPathUret(durum.daire), noktaOrnekleri: daireCizgiNoktaOrnekleriUret(durum.daire, durum.noktaYogunlugu) };
+  }
+  const {d, segmentler} = guncelPathVeSegment();
+  return { d, noktaOrnekleri: segmentlerdenNoktaOrneklerUret(segmentler, durum.noktaYogunlugu) };
+}
+
+function defsStr(renk1, renk2, prefix){
+  return `<defs>
+    <linearGradient id="grad_${prefix}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${renk1}"/><stop offset="100%" stop-color="${renk2}"/>
+    </linearGradient>
+    <clipPath id="clipSol_${prefix}"><rect x="0" y="0" width="130" height="260"/></clipPath>
+    <clipPath id="clipSag_${prefix}"><rect x="130" y="0" width="130" height="260"/></clipPath>
+  </defs>`;
+}
+
+function heartFragmentStr(sekilId, renk1, renk2, kalinlik, prefix, pathD, noktaOrnekleri){
+  const gradUrl = `url(#grad_${prefix})`;
+  switch(sekilId){
+    case 'solid':
+      return `<path d="${pathD}" fill="${gradUrl}" stroke="none"/>`;
+    case 'thin':
+    case 'bold':
+    case 'classic':
+      return `<path d="${pathD}" fill="none" stroke="${gradUrl}" stroke-width="${kalinlik}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    case 'duotone':
+      return `<g stroke="${gradUrl}" fill="none" stroke-width="${kalinlik*1.5}" stroke-linejoin="round" stroke-linecap="round" opacity="0.3" transform="translate(-19.5,-19.8) scale(1.15)">
+                <path d="${pathD}"/>
+              </g>
+              <path d="${pathD}" fill="none" stroke="${gradUrl}" stroke-width="${kalinlik}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    case 'dotted':{
+      const r = Math.max(3, kalinlik/3.2).toFixed(1);
+      return (noktaOrnekleri||[]).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="${gradUrl}"/>`).join('');
+    }
+    case 'split':
+      return `<path d="${pathD}" fill="${renk1}" clip-path="url(#clipSol_${prefix})"/>
+              <path d="${pathD}" fill="${renk2}" clip-path="url(#clipSag_${prefix})"/>`;
+    default:
+      return '';
+  }
+}
+
+const EMOJI_FONT_YIGINI = `"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif`;
+function emojiFragmentStr(emoji){
+  const g = (emoji || '❤️').trim() || '❤️';
+  return `<text x="130" y="130" text-anchor="middle" dominant-baseline="central" font-family='${EMOJI_FONT_YIGINI}' font-size="200">${kacisXML(g)}</text>`;
+}
+
+/* ============ METİN ÖLÇME & OPENTYPE.JS PATH DÖNÜŞTÜRÜCÜ ============ */
+function bicemUygula(s){
+  if(durum.metinBicemi === 'upper') return (s||'').toUpperCase();
+  if(durum.metinBicemi === 'lower') return (s||'').toLowerCase();
+  return s || '';
+}
+
+let _olcumCanvas = null;
+function metinGenislikOlc(metin, fontAilesi, fontAgirlik, referansBoyut){
+  if(!_olcumCanvas) _olcumCanvas = document.createElement('canvas');
+  const ctx = _olcumCanvas.getContext('2d');
+  ctx.font = `${fontAgirlik} ${referansBoyut}px ${fontAilesi}`;
+  return ctx.measureText(metin || ' ').width;
+}
+
+function uygunFontBoyutuHesapla(metin, fontAilesi, fontAgirlik, mevcutGenislik, enBuyuk, enKucuk){
+  const referans = 100;
+  const olculen = metinGenislikOlc(metin, fontAilesi, fontAgirlik, referans);
+  if(olculen <= 0) return enBuyuk;
+  const boyut = (mevcutGenislik / olculen) * referans;
+  return Math.max(enKucuk, Math.min(enBuyuk, boyut)) * durum.metinOlcegi;
+}
+
+function aktifFontTanimi(){ return FONT_PAIRS.find(f=>f.id===durum.font) || FONT_PAIRS[0]; }
+
+// [YENİ]: OpenType.js ile metni tamamen vektörel (path) formatına çevirir
+async function getVektorelMetin(metin, fontId, fontSize, harfAraligiPx, x, y, align, prefix) {
+    const fontTanimi = FONT_PAIRS.find(f => f.id === fontId);
+    
+    // Kütüphane yüklenmemişse hata dön
+    if (typeof opentype === 'undefined') {
+        console.error("OpenType.js kütüphanesi yüklenemedi.");
+        return '';
+    }
+
+    // Fontu hafızaya al ki tekrar tekrar indirmesin
+    if (!fontTanimi.otFont) {
+        try { fontTanimi.otFont = await opentype.load(fontTanimi.opentypeUrl); } 
+        catch (err) { console.error("Font yüklenemedi:", err); return ''; }
+    }
+    const font = fontTanimi.otFont;
+    
+    let paths = [];
+    let currentX = 0;
+    const glyphs = font.stringToGlyphs(metin);
+    
+    // Her bir harfi çizgiye dönüştür ve hizala
+    for (let i = 0; i < glyphs.length; i++) {
+        const glyph = glyphs[i];
+        const p = glyph.getPath(currentX, 0, fontSize);
+        paths.push(p.toPathData(3)); // Hassasiyet: 3 ondalık 
+        
+        const advance = glyph.advanceWidth * (fontSize / font.unitsPerEm);
+        let kerning = 0;
+        if (i < glyphs.length - 1) {
+            kerning = font.getKerningValue(glyph, glyphs[i+1]) * (fontSize / font.unitsPerEm);
+        }
+        currentX += advance + kerning + harfAraligiPx;
+    }
+    
+    const totalWidth = currentX - harfAraligiPx; 
+    let startX = x;
+    if (align === 'middle') { startX = x - totalWidth / 2; }
+    
+    // Text-anchor middle ve dominant-baseline ayarı
+    let startY = y + (fontSize * 0.32); 
+    const combinedD = paths.join(' ');
+
+    return `<g transform="translate(${startX.toFixed(2)}, ${startY.toFixed(2)})" fill="url(#grad_${prefix})">
+                <path d="${combinedD}"/>
+            </g>`;
+}
+
+/* ============ ASENKRON SVG ÜRETİMİ ============ */
+function turBelirle(){
+  if(durum.duvarKagidiModu) return 'wallpaper';
+  if(!durum.yaziGoster) return 'icon';
+  if(durum.yerlesim === 'yanyana') return 'logo-yatay';
+  if(durum.yerlesim === 'altust') return 'logo-dikey';
+  const oran = durum.genislik / durum.yukseklik;
+  return oran >= 1.7 ? 'logo-yatay' : 'logo-dikey';
+}
+
+async function rozetKompozisyonuUret(parca, prefix, yaziDahil, isExport){
+  let ic = '';
+  if(!durum.sadeceYazi){
+    const effOlcek = durum.ikonOlcegi;
+    const tx = (200 - 130*effOlcek).toFixed(2);
+    const ty = (156 - 130*effOlcek).toFixed(2);
+    ic += `<g transform="translate(${tx},${ty}) scale(${effOlcek.toFixed(3)}) rotate(${durum.ikonRotasyon},130,130)">${parca}</g>`;
+  }
+  if(yaziDahil){
+    const fontTanimi = aktifFontTanimi();
+    const metin = bicemUygula(durum.yaziMetni);
+    const yukseklikSinir = durum.sadeceYazi ? 220 : 76;
+    const enKucukPuntoo = durum.sadeceYazi ? 44 : 26;
+    const fontBoyutu = uygunFontBoyutuHesapla(metin, fontTanimi.display, fontTanimi.weight, 320, yukseklikSinir, enKucukPuntoo);
+    const harfAraligiPx = (fontBoyutu * durum.harfAraligiYuzde / 100);
+    const textY = (durum.sadeceYazi ? 200 : 324) + (durum.sadeceYazi ? 0 : durum.ikonYaziBoslugu);
+    
+    if (isExport) {
+        ic += await getVektorelMetin(metin, fontTanimi.id, fontBoyutu, harfAraligiPx, 200, textY, 'middle', prefix);
+    } else {
+        // Hızlı canlı önizleme için normal text
+        ic += `<text x="200" y="${textY}" text-anchor="middle" dominant-baseline="middle" font-family='${fontTanimi.display}' font-weight="${fontTanimi.weight}" font-size="${fontBoyutu.toFixed(1)}" letter-spacing="${harfAraligiPx.toFixed(2)}" fill="url(#grad_${prefix})">${kacisXML(metin)}</text>`;
+    }
+  }
+  return ic;
+}
+
+async function yanYanaKompozisyonuUret(parca, prefix, yaziDahil, isExport){
+  let ic = '';
+  if(!durum.sadeceYazi){
+    const effOlcek = 0.82 * durum.ikonOlcegi;
+    const tx = (121.6 - 130*effOlcek).toFixed(2);
+    const ty = (126.6 - 130*effOlcek).toFixed(2);
+    ic += `<g transform="translate(${tx},${ty}) scale(${effOlcek.toFixed(3)}) rotate(${durum.ikonRotasyon},130,130)">${parca}</g>`;
+  }
+  if(yaziDahil){
+    const fontTanimi = aktifFontTanimi();
+    const metin = bicemUygula(durum.yaziMetni);
+    const hizala = durum.sadeceYazi ? 'middle' : 'left';
+    const textX = durum.sadeceYazi ? 450 : (225 + durum.ikonYaziBoslugu);
+    const mevcutGenislik = durum.sadeceYazi ? 860 : Math.max(60, 900 - textX - 20);
+    const fontBoyutu = uygunFontBoyutuHesapla(metin, fontTanimi.display, fontTanimi.weight, mevcutGenislik, 180, 40);
+    const harfAraligiPx = (fontBoyutu * durum.harfAraligiYuzde / 100);
+    
+    if (isExport) {
+        ic += await getVektorelMetin(metin, fontTanimi.id, fontBoyutu, harfAraligiPx, textX, 130, hizala, prefix);
+    } else {
+        ic += `<text x="${textX}" y="130" text-anchor="${hizala==='middle'?'middle':'start'}" dominant-baseline="middle" font-family='${fontTanimi.display}' font-weight="${fontTanimi.weight}" font-size="${fontBoyutu.toFixed(1)}" letter-spacing="${harfAraligiPx.toFixed(2)}" fill="url(#grad_${prefix})">${kacisXML(metin)}</text>`;
+    }
+  }
+  return ic;
+}
+
+async function svgUret(prefix, isExport = false){
+  const tur = turBelirle();
+  let parca;
+  if(durum.emojiModu){
+    parca = emojiFragmentStr(durum.emoji);
+  } else {
+    const {d, noktaOrnekleri} = aktifSekilVerisi();
+    parca = heartFragmentStr(durum.sekil, durum.renk1, durum.renk2, durum.kalinlik, prefix, d, noktaOrnekleri);
+  }
+  let vbW, vbH, icerik;
+
+  if(tur === 'icon'){
+    vbW = 260; vbH = 260;
+    if(durum.maskable){
+      icerik = `<rect x="0" y="0" width="260" height="260" fill="#ffffff"/>
+                 <g transform="translate(49,49) scale(0.62) rotate(${durum.ikonRotasyon},130,130)">${parca}</g>`;
+    } else {
+      icerik = `<g transform="translate(3,3) scale(0.977) rotate(${durum.ikonRotasyon},130,130)">${parca}</g>`;
+    }
+  } else if(tur === 'logo-yatay'){
+    vbW = 900; vbH = 260;
+    icerik = await yanYanaKompozisyonuUret(parca, prefix, true, isExport);
+  } else if(tur === 'logo-dikey'){
+    vbW = 400; vbH = 400;
+    icerik = await rozetKompozisyonuUret(parca, prefix, true, isExport);
+  } else { 
+    vbW = durum.genislik; vbH = durum.yukseklik;
+    let yatayMi;
+    if(!durum.yaziGoster) yatayMi = false;
+    else if(durum.yerlesim === 'yanyana') yatayMi = true;
+    else if(durum.yerlesim === 'altust') yatayMi = false;
+    else yatayMi = (vbW / vbH) >= 1.3;
+
+    const tabanW = yatayMi ? 900 : 400;
+    const tabanH = yatayMi ? 260 : 400;
+    const olcek = Math.min((vbW*0.7)/tabanW, (vbH*0.5)/tabanH);
+    const kaydirX = (vbW - tabanW*olcek) / 2;
+    const kaydirY = (vbH - tabanH*olcek) / 2;
+    
+    const ic = yatayMi
+      ? await yanYanaKompozisyonuUret(parca, prefix, durum.yaziGoster, isExport)
+      : await rozetKompozisyonuUret(parca, prefix, durum.yaziGoster, isExport);
+      
+    icerik = `<rect x="0" y="0" width="${vbW}" height="${vbH}" fill="#ffffff"/>
+               <rect x="0" y="0" width="${vbW}" height="${vbH}" fill="${durum.renk2}" opacity="0.07"/>
+               <g transform="translate(${kaydirX.toFixed(1)},${kaydirY.toFixed(1)}) scale(${olcek.toFixed(4)})">${ic}</g>`;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vbW} ${vbH}" width="${durum.genislik}" height="${durum.yukseklik}">${defsStr(durum.renk1,durum.renk2,prefix)}${icerik}</svg>`;
+}
+
+function kucukOnizlemeSVG(sekilId, prefix){
+  const stilTanimi = STIL_LISTESI.find(s=>s.id===sekilId);
+  const {d, noktaOrnekleri} = aktifSekilVerisi();
+  const parca = heartFragmentStr(sekilId, durum.renk1, durum.renk2, stilTanimi.kalinlik, prefix, d, noktaOrnekleri);
+  return `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">${defsStr(durum.renk1,durum.renk2,prefix)}${parca}</svg>`;
+}
+
+/* ============ TEMEL ŞEKİL IZGARASI VE EVENT'LER ============ */
+// Kalp seçili değilken ızgarada göstermek için varsayılan (sabit noktalı) kalp path'i — bir kere hesaplanır.
+const KALP_ONIZLEME_D = (function(){
+  const dizi = VARSAYILAN_SIRASI.map(k => VARSAYILAN_NOKTALAR[k]);
+  const segmentler = catmullRomSegmentleri(dizi, 1);
+  return segmentlerdenPathD(segmentler);
+})();
+
+function temelSekilOnizlemeSVG(temelSekilId, prefix){
+  const tanim = TEMEL_SEKILLER.find(s=>s.id===temelSekilId);
+  let path;
+  if(tanim.tip === 'sabit'){
+    path = tanim.path;
+  } else if(temelSekilId === durum.temelSekil){
+    path = aktifSekilVerisi().d; // seçiliyken canlı (düzenlenmiş) kalp verisini göster
+  } else {
+    path = KALP_ONIZLEME_D;
+  }
+  return `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">${defsStr(durum.renk1,durum.renk2,prefix)}<path d="${path}" fill="url(#grad_${prefix})" fill-rule="nonzero"/></svg>`;
+}
+
+const temelSekilIzgara = document.getElementById('temelSekilIzgara');
+function temelSekilIzgaraOlustur(){
+  temelSekilIzgara.innerHTML = '';
+  TEMEL_SEKILLER.forEach(tanim=>{
+    const dugme = document.createElement('div');
+    dugme.className = 'sekil-dugme' + (tanim.id===durum.temelSekil ? ' aktif' : '');
+    dugme.title = ad(tanim);
+    dugme.innerHTML = temelSekilOnizlemeSVG(tanim.id, 'tmb_'+tanim.id);
+    dugme.addEventListener('click', ()=>{
+      if(durum.temelSekil === tanim.id) return;
+      durum.temelSekil = tanim.id;
+      gelismisModDurumunuGuncelle();
+      guncelleHerSey();
+    });
+    temelSekilIzgara.appendChild(dugme);
+  });
+}
+
+const gelismisSatiri = document.getElementById('gelismisSatiri');
+const sabitSekilNotu = document.getElementById('sabitSekilNotu');
+function gelismisModDurumunuGuncelle(){
+  const kalpMi = durum.temelSekil === 'kalp';
+  gelismisSatiri.style.display = kalpMi ? 'flex' : 'none';
+  sabitSekilNotu.style.display = kalpMi ? 'none' : 'block';
+  if(!kalpMi && durum.gelismisMod){
+    durum.gelismisMod = false;
+    gelismisAnahtari.classList.remove('acik');
+    gelismisPanel.style.display = 'none';
+    noktaYogunluguAlani.style.display = 'none';
+  }
+  const kaydetDugmesi = document.getElementById('btnKutuphaneyeKaydet');
+  if(kaydetDugmesi){
+    kaydetDugmesi.disabled = !kalpMi;
+    kaydetDugmesi.title = kalpMi ? '' : msg('Kütüphane şu an yalnızca Kalp temel şekli için kullanılabilir.', 'The library is currently only available for the Heart base shape.');
+  }
+}
+
+/* ============ TASARIM SEKMELERİ (Şekil / Renk / Yazı) ============ */
+document.querySelectorAll('#tasarimSekmeSatiri .sekme-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const hedef = btn.dataset.sekme;
+    document.querySelectorAll('#tasarimSekmeSatiri .sekme-dugme').forEach(b=>b.classList.toggle('aktif', b===btn));
+    document.querySelectorAll('.sekme-panel').forEach(p=>p.classList.toggle('aktif', p.dataset.panel === hedef));
+  });
+});
+
+/* ============ ŞEKİL IZGARASI VE EVENT'LER ============ */
+const sekilIzgara = document.getElementById('sekilIzgara');
+function sekilIzgaraOlustur(){
+  sekilIzgara.innerHTML = '';
+  STIL_LISTESI.forEach(stil=>{
+    const dugme = document.createElement('div');
+    dugme.className = 'sekil-dugme' + (stil.id===durum.sekil ? ' aktif' : '');
+    dugme.title = ad(stil);
+    dugme.innerHTML = kucukOnizlemeSVG(stil.id, 'th_'+stil.id);
+    dugme.addEventListener('click', ()=>{
+      durum.sekil = stil.id;
+      durum.kalinlik = stil.kalinlik;
+      kalinlikKaydirici.value = stil.kalinlik;
+      kalinlikDeger.textContent = stil.kalinlik;
+      noktaYogunluguAlani.style.display = stil.id==='dotted' && durum.gelismisMod ? 'flex' : 'none';
+      guncelleHerSey();
+    });
+    sekilIzgara.appendChild(dugme);
+  });
+}
+
+const paletSatiri = document.getElementById('paletSatiri');
+PALET_LISTESI.forEach(p=>{
+  const nokta = document.createElement('div');
+  nokta.className = 'palet-nokta';
+  nokta.title = ad(p);
+  nokta.style.background = `linear-gradient(135deg, ${p.renk1}, ${p.renk2})`;
+  nokta.addEventListener('click', ()=>{
+    durum.renk1 = p.renk1; durum.renk2 = p.renk2;
+    renk1Girdi.value = p.renk1; renk2Girdi.value = p.renk2;
+    guncelleHerSey();
+  });
+  paletSatiri.appendChild(nokta);
+});
+
+const boyutIzgara = document.getElementById('boyutIzgara');
+BOYUT_ONAYARLARI.forEach(b=>{
+  const dugme = document.createElement('div');
+  dugme.className = 'boyut-dugme' + (b.id===durum.aktifOnAyar ? ' aktif' : '');
+  dugme.innerHTML = `<div class="boyut-dugme-ad">${ad(b)}</div><div class="boyut-dugme-olcu">${b.w} × ${b.h}</div>`;
+  dugme.addEventListener('click', ()=>{
+    durum.genislik = b.w; durum.yukseklik = b.h;
+    durum.maskable = b.maskable; durum.yaziGoster = b.yazi;
+    durum.duvarKagidiModu = !!b.duvarKagidi;
+    durum.yerlesim = 'otomatik';
+    durum.aktifOnAyar = b.id;
+
+    genislikGirdi.value = b.w; yukseklikGirdi.value = b.h;
+    maskableKutu.checked = b.maskable;
+    yaziAnahtari.classList.toggle('acik', b.yazi);
+    yaziMetniGirdi.disabled = !b.yazi;
+    duvarKagidiAnahtari.classList.toggle('acik', durum.duvarKagidiModu);
+    document.querySelectorAll('#yerlesimSatiri .bicem-dugme').forEach(x=>x.classList.toggle('aktif', x.dataset.yerlesim==='otomatik'));
+
+    document.querySelectorAll('.boyut-dugme').forEach(x=>x.classList.remove('aktif'));
+    dugme.classList.add('aktif');
+    guncelleHerSey();
+  });
+  boyutIzgara.appendChild(dugme);
+});
+
+const renk1Girdi = document.getElementById('renk1Girdi');
+const renk2Girdi = document.getElementById('renk2Girdi');
+renk1Girdi.addEventListener('input', ()=>{ durum.renk1 = renk1Girdi.value; guncelleHerSey(); });
+renk2Girdi.addEventListener('input', ()=>{ durum.renk2 = renk2Girdi.value; guncelleHerSey(); });
+
+const yaziAnahtari = document.getElementById('yaziAnahtari');
+const yaziMetniGirdi = document.getElementById('yaziMetniGirdi');
+yaziAnahtari.addEventListener('click', ()=>{
+  durum.yaziGoster = !durum.yaziGoster;
+  yaziAnahtari.classList.toggle('acik', durum.yaziGoster);
+  yaziMetniGirdi.disabled = !durum.yaziGoster;
+  if(!durum.yaziGoster && durum.sadeceYazi){
+    durum.sadeceYazi = false;
+    sadeceYaziAnahtari.classList.remove('acik');
+    sadeceYaziGorunumunuGuncelle();
+  }
+  guncelleOnizleme();
+});
+yaziMetniGirdi.addEventListener('input', ()=>{ durum.yaziMetni = yaziMetniGirdi.value || 'Gracie'; guncelleOnizleme(); });
+
+document.querySelectorAll('#yerlesimSatiri .bicem-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    durum.yerlesim = btn.dataset.yerlesim;
+    document.querySelectorAll('#yerlesimSatiri .bicem-dugme').forEach(b=>b.classList.remove('aktif'));
+    btn.classList.add('aktif');
+    guncelleOnizleme();
+  });
+});
+
+const sadeceYaziAnahtari = document.getElementById('sadeceYaziAnahtari');
+const ikonOlcegiAlani = document.getElementById('ikonOlcegiAlani');
+const ikonRotasyonAlani = document.getElementById('ikonRotasyonAlani');
+const ikonYaziBosluguAlani = document.getElementById('ikonYaziBosluguAlani');
+function sadeceYaziGorunumunuGuncelle(){
+  ikonOlcegiAlani.style.opacity = durum.sadeceYazi ? '.4' : '1';
+  ikonOlcegiAlani.style.pointerEvents = durum.sadeceYazi ? 'none' : 'auto';
+  ikonRotasyonAlani.style.opacity = durum.sadeceYazi ? '.4' : '1';
+  ikonRotasyonAlani.style.pointerEvents = durum.sadeceYazi ? 'none' : 'auto';
+  ikonYaziBosluguAlani.style.opacity = durum.sadeceYazi ? '.4' : '1';
+  ikonYaziBosluguAlani.style.pointerEvents = durum.sadeceYazi ? 'none' : 'auto';
+}
+sadeceYaziAnahtari.addEventListener('click', ()=>{
+  durum.sadeceYazi = !durum.sadeceYazi;
+  sadeceYaziAnahtari.classList.toggle('acik', durum.sadeceYazi);
+  if(durum.sadeceYazi && !durum.yaziGoster){
+    durum.yaziGoster = true;
+    yaziAnahtari.classList.add('acik');
+    yaziMetniGirdi.disabled = false;
+  }
+  sadeceYaziGorunumunuGuncelle();
+  guncelleOnizleme();
+});
+sadeceYaziGorunumunuGuncelle();
+
+const ikonOlcegiKaydirici = document.getElementById('ikonOlcegiKaydirici');
+const ikonOlcegiDeger = document.getElementById('ikonOlcegiDeger');
+ikonOlcegiKaydirici.addEventListener('input', ()=>{
+  durum.ikonOlcegi = Number(ikonOlcegiKaydirici.value) / 100;
+  ikonOlcegiDeger.textContent = ikonOlcegiKaydirici.value;
+  guncelleOnizleme();
+});
+
+const ikonRotasyonKaydirici = document.getElementById('ikonRotasyonKaydirici');
+const ikonRotasyonDeger = document.getElementById('ikonRotasyonDeger');
+ikonRotasyonKaydirici.addEventListener('input', ()=>{
+  durum.ikonRotasyon = Number(ikonRotasyonKaydirici.value);
+  ikonRotasyonDeger.textContent = ikonRotasyonKaydirici.value;
+  guncelleOnizleme();
+});
+
+const boslukKaydirici = document.getElementById('boslukKaydirici');
+const boslukDeger = document.getElementById('boslukDeger');
+boslukKaydirici.addEventListener('input', ()=>{
+  durum.ikonYaziBoslugu = Number(boslukKaydirici.value);
+  boslukDeger.textContent = durum.ikonYaziBoslugu;
+  guncelleOnizleme();
+});
+
+const fontIzgara = document.getElementById('fontIzgara');
+FONT_PAIRS.forEach(f=>{
+  const dugme = document.createElement('div');
+  dugme.className = 'font-dugme' + (f.id===durum.font ? ' aktif' : '');
+  dugme.style.fontFamily = f.display;
+  dugme.style.fontWeight = f.weight;
+  dugme.innerHTML = `Aa<span class="font-etiket">${f.ad}</span>`;
+  dugme.addEventListener('click', ()=>{
+    durum.font = f.id;
+    document.querySelectorAll('.font-dugme').forEach(x=>x.classList.remove('aktif'));
+    dugme.classList.add('aktif');
+    guncelleOnizleme();
+  });
+  fontIzgara.appendChild(dugme);
+});
+
+document.querySelectorAll('#bicemSatiri .bicem-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    durum.metinBicemi = btn.dataset.bicem;
+    document.querySelectorAll('#bicemSatiri .bicem-dugme').forEach(b=>b.classList.remove('aktif'));
+    btn.classList.add('aktif');
+    guncelleOnizleme();
+  });
+});
+
+const harfAraligiKaydirici = document.getElementById('harfAraligiKaydirici');
+const harfAraligiDeger = document.getElementById('harfAraligiDeger');
+harfAraligiKaydirici.addEventListener('input', ()=>{
+  durum.harfAraligiYuzde = Number(harfAraligiKaydirici.value);
+  harfAraligiDeger.textContent = durum.harfAraligiYuzde;
+  guncelleOnizleme();
+});
+
+const metinOlcegiKaydirici = document.getElementById('metinOlcegiKaydirici');
+const metinOlcegiDeger = document.getElementById('metinOlcegiDeger');
+metinOlcegiKaydirici.addEventListener('input', ()=>{
+  durum.metinOlcegi = Number(metinOlcegiKaydirici.value) / 100;
+  metinOlcegiDeger.textContent = metinOlcegiKaydirici.value;
+  guncelleOnizleme();
+});
+
+const kalinlikKaydirici = document.getElementById('kalinlikKaydirici');
+const kalinlikDeger = document.getElementById('kalinlikDeger');
+kalinlikKaydirici.addEventListener('input', ()=>{
+  durum.kalinlik = Number(kalinlikKaydirici.value);
+  kalinlikDeger.textContent = durum.kalinlik;
+  guncelleHerSey();
+});
+
+/* ============ EMOJİ MODU ============ */
+const EMOJI_HIZLI_LISTESI = ['❤️','🐾','🐶','🐱','🦊','🐻','🌸','🌿','🍃','🍇','⭐','✨','🔥','💎','🎨','🎵','📷','☕','🍀','🌙','☀️','🚀','💡','🎯','🏆'];
+const emojiAnahtari = document.getElementById('emojiAnahtari');
+const emojiSecimAlani = document.getElementById('emojiSecimAlani');
+const emojiAyraci = document.getElementById('emojiAyracı');
+const sekilKontrolBolumu = document.getElementById('sekilKontrolBolumu');
+const emojiGirdi = document.getElementById('emojiGirdi');
+const emojiHizliSecim = document.getElementById('emojiHizliSecim');
+
+EMOJI_HIZLI_LISTESI.forEach(e=>{
+  const dugme = document.createElement('div');
+  dugme.className = 'palet-nokta';
+  dugme.style.display = 'flex';
+  dugme.style.alignItems = 'center';
+  dugme.style.justifyContent = 'center';
+  dugme.style.fontSize = '15px';
+  dugme.style.background = '#fff';
+  dugme.title = e;
+  dugme.textContent = e;
+  dugme.addEventListener('click', ()=>{
+    durum.emoji = e;
+    emojiGirdi.value = e;
+    guncelleOnizleme();
+  });
+  emojiHizliSecim.appendChild(dugme);
+});
+
+function emojiGorunumunuGuncelle(){
+  emojiSecimAlani.style.display = durum.emojiModu ? 'flex' : 'none';
+  emojiAyraci.style.display = durum.emojiModu ? 'block' : 'none';
+  sekilKontrolBolumu.style.opacity = durum.emojiModu ? '.4' : '1';
+  sekilKontrolBolumu.style.pointerEvents = durum.emojiModu ? 'none' : 'auto';
+}
+
+emojiAnahtari.addEventListener('click', ()=>{
+  durum.emojiModu = !durum.emojiModu;
+  emojiAnahtari.classList.toggle('acik', durum.emojiModu);
+  emojiGorunumunuGuncelle();
+  guncelleOnizleme();
+});
+
+emojiGirdi.addEventListener('input', ()=>{
+  durum.emoji = emojiGirdi.value || '❤️';
+  guncelleOnizleme();
+});
+
+emojiGorunumunuGuncelle();
+
+const genislikGirdi = document.getElementById('genislikGirdi');
+const yukseklikGirdi = document.getElementById('yukseklikGirdi');
+function ozelBoyutDegisti(){
+  durum.aktifOnAyar = null;
+  document.querySelectorAll('.boyut-dugme').forEach(x=>x.classList.remove('aktif'));
+  guncelleOnizleme();
+}
+genislikGirdi.addEventListener('input', ()=>{ durum.genislik = Math.max(16, Number(genislikGirdi.value) || 16); ozelBoyutDegisti(); });
+yukseklikGirdi.addEventListener('input', ()=>{ durum.yukseklik = Math.max(16, Number(yukseklikGirdi.value) || 16); ozelBoyutDegisti(); });
+
+const maskableKutu = document.getElementById('maskableKutu');
+maskableKutu.addEventListener('change', ()=>{ durum.maskable = maskableKutu.checked; guncelleOnizleme(); });
+
+const duvarKagidiAnahtari = document.getElementById('duvarKagidiAnahtari');
+duvarKagidiAnahtari.addEventListener('click', ()=>{
+  durum.duvarKagidiModu = !durum.duvarKagidiModu;
+  duvarKagidiAnahtari.classList.toggle('acik', durum.duvarKagidiModu);
+  guncelleOnizleme();
+});
+
+/* ============ GELİŞMİŞ MOD ============ */
+const gelismisAnahtari = document.getElementById('gelismisAnahtari');
+const gelismisPanel = document.getElementById('gelismisPanel');
+const noktaYogunluguAlani = document.getElementById('noktaYogunluguAlani');
+const noktaModuBolumu = document.getElementById('noktaModuBolumu');
+const daireCizgiModuBolumu = document.getElementById('daireCizgiModuBolumu');
+
+function aktifEditoruCiz(){
+  if(durum.kalpModu === 'daireCizgi') daireEditoruCiz();
+  else noktaEditoruCiz();
+}
+
+function kalpModuButonlariGuncelle(){
+  document.querySelectorAll('#kalpModuSatiri .bicem-dugme').forEach(b=>{
+    b.classList.toggle('aktif', b.dataset.kalpmodu === durum.kalpModu);
+  });
+  noktaModuBolumu.style.display = durum.kalpModu === 'noktasal' ? 'block' : 'none';
+  daireCizgiModuBolumu.style.display = durum.kalpModu === 'daireCizgi' ? 'block' : 'none';
+}
+
+document.querySelectorAll('#kalpModuSatiri .bicem-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    durum.kalpModu = btn.dataset.kalpmodu;
+    kalpModuButonlariGuncelle();
+    guncelleHerSey();
+    if(durum.gelismisMod) aktifEditoruCiz();
+  });
+});
+
+gelismisAnahtari.addEventListener('click', ()=>{
+  durum.gelismisMod = !durum.gelismisMod;
+  gelismisAnahtari.classList.toggle('acik', durum.gelismisMod);
+  gelismisPanel.style.display = durum.gelismisMod ? 'block' : 'none';
+  noktaYogunluguAlani.style.display = (durum.gelismisMod && durum.sekil==='dotted') ? 'flex' : 'none';
+  if(durum.gelismisMod) aktifEditoruCiz();
+});
+
+const simetriKutu = document.getElementById('simetriKutu');
+simetriKutu.addEventListener('change', ()=>{ durum.simetriKilitli = simetriKutu.checked; });
+
+const gerginlikKaydirici = document.getElementById('gerginlikKaydirici');
+const gerginlikDeger = document.getElementById('gerginlikDeger');
+gerginlikKaydirici.addEventListener('input', ()=>{
+  durum.gerginlik = Number(gerginlikKaydirici.value);
+  gerginlikDeger.textContent = durum.gerginlik.toFixed(2);
+  guncelleHerSey();
+});
+
+const daireEditorSVG = document.getElementById('daireEditorSVG');
+function daireEditoruCiz(){
+  const p = durum.daire;
+  const n = daireCizgiNoktalariHesapla(p);
+  const d = daireCizgiPathUret(p);
+  const svgIcerik = `
+    <circle class="nokta-kilavuz" cx="${n.cxL.toFixed(1)}" cy="${p.merkezY}" r="${p.r}"/>
+    <circle class="nokta-kilavuz" cx="${n.cxR.toFixed(1)}" cy="${p.merkezY}" r="${p.r}"/>
+    <path d="${d}" fill="none" stroke="#00aff0" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>
+  `;
+  daireEditorSVG.innerHTML = svgIcerik;
+}
+
+function daireCizgiKontrolleriGuncelle(){
+  daireYaricapKaydirici.value = durum.daire.r;
+  daireYaricapDeger.textContent = durum.daire.r;
+  daireMesafeKaydirici.value = durum.daire.merkezMesafe;
+  daireMesafeDeger.textContent = durum.daire.merkezMesafe;
+  daireMerkezYKaydirici.value = durum.daire.merkezY;
+  daireMerkezYDeger.textContent = durum.daire.merkezY;
+  daireAltUcKaydirici.value = durum.daire.altUcY;
+  daireAltUcDeger.textContent = durum.daire.altUcY;
+  daireEditoruCiz();
+}
+
+const daireYaricapKaydirici = document.getElementById('daireYaricapKaydirici');
+const daireYaricapDeger = document.getElementById('daireYaricapDeger');
+daireYaricapKaydirici.addEventListener('input', ()=>{ durum.daire.r = Number(daireYaricapKaydirici.value); daireYaricapDeger.textContent = durum.daire.r; daireEditoruCiz(); guncelleHerSey(); });
+
+const daireMesafeKaydirici = document.getElementById('daireMesafeKaydirici');
+const daireMesafeDeger = document.getElementById('daireMesafeDeger');
+daireMesafeKaydirici.addEventListener('input', ()=>{ durum.daire.merkezMesafe = Number(daireMesafeKaydirici.value); daireMesafeDeger.textContent = durum.daire.merkezMesafe; daireEditoruCiz(); guncelleHerSey(); });
+
+const daireMerkezYKaydirici = document.getElementById('daireMerkezYKaydirici');
+const daireMerkezYDeger = document.getElementById('daireMerkezYDeger');
+daireMerkezYKaydirici.addEventListener('input', ()=>{ durum.daire.merkezY = Number(daireMerkezYKaydirici.value); daireMerkezYDeger.textContent = durum.daire.merkezY; daireEditoruCiz(); guncelleHerSey(); });
+
+const daireAltUcKaydirici = document.getElementById('daireAltUcKaydirici');
+const daireAltUcDeger = document.getElementById('daireAltUcDeger');
+daireAltUcKaydirici.addEventListener('input', ()=>{ durum.daire.altUcY = Number(daireAltUcKaydirici.value); daireAltUcDeger.textContent = durum.daire.altUcY; daireEditoruCiz(); guncelleHerSey(); });
+
+document.getElementById('daireSifirlaDugme').addEventListener('click', ()=>{
+  durum.daire = { r:62, merkezMesafe:88, merkezY:92, altUcY:232 };
+  daireCizgiKontrolleriGuncelle();
+  guncelleHerSey();
+  bildirimGoster(msg('Daire ayarları sıfırlandı.', 'Circle settings reset.'));
+});
+
+const yogunlukKaydirici = document.getElementById('yogunlukKaydirici');
+const yogunlukDeger = document.getElementById('yogunlukDeger');
+yogunlukKaydirici.addEventListener('input', ()=>{ durum.noktaYogunlugu = Number(yogunlukKaydirici.value); yogunlukDeger.textContent = durum.noktaYogunlugu; guncelleOnizleme(); });
+
+document.getElementById('noktaSifirlaDugme').addEventListener('click', ()=>{
+  durum.noktalar = noktalariKopyala(VARSAYILAN_NOKTALAR, VARSAYILAN_SIRASI);
+  durum.noktaSirasi = [...VARSAYILAN_SIRASI];
+  durum.noktaEslesik = { solDis:'sagDis', solUst:'sagUst', sagDis:'solDis', sagUst:'solUst' };
+  durum.noktaSayaci = 1;
+  durum.seciliNokta = null;
+  durum.gerginlik = 1;
+  gerginlikKaydirici.value = 1;
+  gerginlikDeger.textContent = '1.00';
+  noktaSilDugme.disabled = true;
+  guncelleHerSey();
+  bildirimGoster(msg('Noktalar sıfırlandı.', 'Points reset.'));
+});
+
+const noktaSilDugme = document.getElementById('noktaSilDugme');
+noktaSilDugme.addEventListener('click', ()=>{
+  if(!durum.seciliNokta) return;
+  const hedef = durum.seciliNokta;
+  const es = durum.simetriKilitli ? durum.noktaEslesik[hedef] : null;
+  const gerekliMinimum = es ? 5 : 4; 
+  if(durum.noktaSirasi.length < gerekliMinimum){
+    bildirimGoster(msg('Şekli korumak için yeterli nokta yok.', 'Not enough points to keep the shape.'));
+    return;
+  }
+  delete durum.noktalar[hedef];
+  durum.noktaSirasi = durum.noktaSirasi.filter(k => k !== hedef);
+  delete durum.noktaEslesik[hedef];
+
+  if(es){
+    delete durum.noktalar[es];
+    durum.noktaSirasi = durum.noktaSirasi.filter(k => k !== es);
+    delete durum.noktaEslesik[es];
+  }
+  durum.seciliNokta = null;
+  noktaSilDugme.disabled = true;
+  guncelleHerSey();
+  noktaEditoruCiz();
+  bildirimGoster(es ? msg('Simetrik iki nokta silindi.', 'Two symmetric points deleted.') : msg('Nokta silindi.', 'Point deleted.'));
+});
+
+const noktaEditorSVG = document.getElementById('noktaEditorSVG');
+const MERKEZ_KILITLI = { alt:true, notch:true };
+
+function svgKoordinatCevir(evt){
+  const pt = noktaEditorSVG.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  const ctm = noktaEditorSVG.getScreenCTM().inverse();
+  const donusen = pt.matrixTransform(ctm);
+  return [donusen.x, donusen.y];
+}
+
+let surukleneNokta = null;
+let surukleBaslangic = null;
+
+function noktaEditoruCiz(){
+  const dizi = durum.noktaSirasi.map(k => durum.noktalar[k]);
+  const segmentler = catmullRomSegmentleri(dizi, durum.gerginlik);
+  const d = segmentlerdenPathD(segmentler);
+
+  let svgIcerik = `
+    <line class="nokta-kilavuz" x1="130" y1="0" x2="130" y2="260"/>
+    <path d="${d}" fill="none" stroke="#00aff0" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>
+  `;
+
+  segmentler.forEach((seg,i)=>{
+    const [p0,cp1,cp2,p1] = seg;
+    const orta = kubikNokta(p0,cp1,cp2,p1,0.5);
+    svgIcerik += `<g class="nokta-ekle-isareti" data-segment="${i}">
+      <circle cx="${orta[0].toFixed(1)}" cy="${orta[1].toFixed(1)}" r="7"></circle>
+      <path class="nokta-ekle-artı" d="M${(orta[0]-3.5).toFixed(1)},${orta[1].toFixed(1)} h7 M${orta[0].toFixed(1)},${(orta[1]-3.5).toFixed(1)} v7"></path>
+    </g>`;
+  });
+
+  durum.noktaSirasi.forEach(k=>{
+    const p = durum.noktalar[k];
+    const seciliMi = durum.seciliNokta === k;
+    svgIcerik += `<circle class="nokta-tutamak${seciliMi?' secili':''}" data-key="${k}" cx="${p[0]}" cy="${p[1]}" r="${seciliMi?10:9}"></circle>`;
+  });
+
+  noktaEditorSVG.innerHTML = svgIcerik;
+
+  noktaEditorSVG.querySelectorAll('.nokta-tutamak').forEach(handle=>{
+    handle.addEventListener('pointerdown', (e)=>{
+      surukleneNokta = handle.dataset.key;
+      surukleBaslangic = {x:e.clientX, y:e.clientY};
+      handle.classList.add('surukleniyor');
+      handle.setPointerCapture(e.pointerId);
+    });
+  });
+
+  noktaEditorSVG.querySelectorAll('.nokta-ekle-isareti').forEach(isaret=>{
+    isaret.addEventListener('click', ()=>{
+      const segIndex = Number(isaret.dataset.segment);
+      const n = durum.noktaSirasi.length;
+      const aynaIndex = n - 1 - segIndex;
+
+      function noktaEkleyici(idx){
+        const dizi2 = durum.noktaSirasi.map(k => durum.noktalar[k]);
+        const segs2 = catmullRomSegmentleri(dizi2, durum.gerginlik);
+        const [q0,r1,r2,q1] = segs2[idx];
+        const orta = kubikNokta(q0,r1,r2,q1,0.5);
+        const yeniId = 'p' + (durum.noktaSayaci++);
+        durum.noktalar[yeniId] = orta;
+        durum.noktaSirasi.splice(idx+1, 0, yeniId);
+        return yeniId;
+      }
+
+      if(durum.simetriKilitli && aynaIndex !== segIndex){
+        const [dusuk, yuksek] = segIndex < aynaIndex ? [segIndex, aynaIndex] : [aynaIndex, segIndex];
+        const idYuksek = noktaEkleyici(yuksek);
+        const idDusuk = noktaEkleyici(dusuk);
+        durum.noktaEslesik[idDusuk] = idYuksek;
+        durum.noktaEslesik[idYuksek] = idDusuk;
+        bildirimGoster(msg('Simetrik iki nokta eklendi.', 'Two symmetric points added.'));
+      } else {
+        noktaEkleyici(segIndex);
+        bildirimGoster(msg('Yeni nokta eklendi.', 'New point added.'));
+      }
+
+      noktaEditoruCiz();
+      guncelleHerSey();
+    });
+  });
+}
+
+noktaEditorSVG.addEventListener('pointermove', (e)=>{
+  if(!surukleneNokta) return;
+  let [x,y] = svgKoordinatCevir(e);
+  x = Math.max(0, Math.min(260, x));
+  y = Math.max(0, Math.min(260, y));
+
+  if(MERKEZ_KILITLI[surukleneNokta]){
+    x = 130; 
+  }
+  durum.noktalar[surukleneNokta] = [x, y];
+
+  if(durum.simetriKilitli && durum.noktaEslesik[surukleneNokta]){
+    const esKey = durum.noktaEslesik[surukleneNokta];
+    durum.noktalar[esKey] = [260 - x, y];
+  }
+
+  noktaEditoruCiz();
+  guncelleHerSey();
+});
+window.addEventListener('pointerup', (e)=>{
+  if(surukleneNokta && surukleBaslangic){
+    const mesafe = Math.hypot(e.clientX - surukleBaslangic.x, e.clientY - surukleBaslangic.y);
+    if(mesafe < 4){
+      durum.seciliNokta = (durum.seciliNokta === surukleneNokta) ? null : surukleneNokta;
+      noktaSilDugme.disabled = !(durum.seciliNokta && durum.noktaSirasi.length > 3);
+      noktaEditoruCiz();
+    }
+  }
+  surukleneNokta = null;
+  surukleBaslangic = null;
+});
+
+/* ============ GÜNCELLEME ============ */
+const onizlemeAlani = document.getElementById('onizlemeAlani');
+const onizlemeStilAdi = document.getElementById('onizlemeStilAdi');
+const onizlemeOlcu = document.getElementById('onizlemeOlcu');
+
+async function guncelleOnizleme(){
+  onizlemeAlani.innerHTML = await svgUret('main', false);
+  if(durum.emojiModu){
+    onizlemeStilAdi.textContent = `${msg('Emoji','Emoji')} ${durum.emoji || ''}`;
+  } else {
+    const stilTanimi = STIL_LISTESI.find(s=>s.id===durum.sekil);
+    const temelTanimi = aktifTemelSekilTanimi();
+    onizlemeStilAdi.textContent = `${ad(temelTanimi)} · ${ad(stilTanimi)}`;
+  }
+  onizlemeOlcu.textContent = `${durum.genislik} × ${durum.yukseklik} px`;
+}
+async function guncelleHerSey(){
+  await guncelleOnizleme();
+  sekilIzgaraOlustur();
+  temelSekilIzgaraOlustur();
+  if(durum.gelismisMod) aktifEditoruCiz();
+}
+
+/* ============ DİL DEĞİŞTİRİCİ (EN/TR) ============ */
+const dilAnahtari = document.getElementById('dilAnahtari');
+const dilLblEn = document.querySelector('.dil-lbl-en');
+const dilLblTr = document.querySelector('.dil-lbl-tr');
+
+function dilArayuzuTazele(){
+  dilMetinleriUygula();
+  temelSekilIzgaraOlustur();
+  sekilIzgaraOlustur();
+  gelismisModDurumunuGuncelle();
+  PALET_LISTESI.forEach((p,i)=>{ if(paletSatiri.children[i]) paletSatiri.children[i].title = ad(p); });
+  BOYUT_ONAYARLARI.forEach((b,i)=>{
+    const d = boyutIzgara.children[i];
+    if(d) d.querySelector('.boyut-dugme-ad').textContent = ad(b);
+  });
+  renderKutuphane();
+  guncelleOnizleme();
+  if(typeof gradyanTipSatiri !== 'undefined'){
+    GRADYAN_TIP_LISTESI.forEach((t,i)=>{
+      const d = gradyanTipSatiri.children[i];
+      if(d){
+        d.querySelector('.boyut-dugme-ad').textContent = ad(t);
+        d.querySelector('.tip-dugme-aciklama').textContent = UI_LANG === 'tr' ? t.aciklama : t.aciklamaEn;
+      }
+    });
+    GRADYAN_BOYUT_ONAYARLARI.forEach((b,i)=>{
+      const d = gradyanBoyutIzgara.children[i];
+      if(d) d.querySelector('.boyut-dugme-ad').textContent = ad(b);
+    });
+    gradyanOnizlemeGuncelle();
+  }
+}
+
+function dilAyarla(yeniDil){
+  UI_LANG = yeniDil;
+  dilAnahtari.classList.toggle('acik', UI_LANG === 'tr');
+  dilLblEn.classList.toggle('aktif', UI_LANG === 'en');
+  dilLblTr.classList.toggle('aktif', UI_LANG === 'tr');
+  dilArayuzuTazele();
+}
+
+dilAnahtari.addEventListener('click', ()=> dilAyarla(UI_LANG === 'en' ? 'tr' : 'en'));
+dilLblEn.addEventListener('click', ()=> dilAyarla('en'));
+dilLblTr.addEventListener('click', ()=> dilAyarla('tr'));
+dilLblEn.style.cursor = 'pointer';
+dilLblTr.style.cursor = 'pointer';
+
+dilMetinleriUygula();
+
+temelSekilIzgaraOlustur();
+gelismisModDurumunuGuncelle();
+sekilIzgaraOlustur();
+guncelleOnizleme();
+
+if(document.fonts && document.fonts.load){
+  FONT_PAIRS.forEach(f=>{ document.fonts.load(`${f.weight} 100px ${f.display}`).catch(()=>{}); });
+}
+
+/* ============ ŞEKİL KÜTÜPHANESİ ============ */
+let sekilKutuphanesi = [];
+
+function kucukKutuphaneSVG(item){
+  let d;
+  if(item.tip === 'daire-cizgi'){ d = daireCizgiPathUret(item.daire); } 
+  else {
+    const dizi = item.noktaSirasi.map(k => item.noktalar[k]);
+    const segmentler = catmullRomSegmentleri(dizi, item.gerginlik || 1);
+    d = segmentlerdenPathD(segmentler);
+  }
+  return `<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill="none" stroke="#0089c4" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+function renderKutuphane(){
+  const strip = document.getElementById('kutuphaneStrip');
+  if(sekilKutuphanesi.length === 0){
+    strip.innerHTML = `<div class="empty-note">${msg('Henüz kaydedilmiş şekil yok.', 'No saved shapes yet.')}</div>`;
+    return;
+  }
+  strip.innerHTML = '';
+  sekilKutuphanesi.forEach(item=>{
+    const kart = document.createElement('div');
+    kart.className = 'lib-card';
+    const metaMetni = item.tip === 'daire-cizgi' ? msg('daire + çizgi', 'circle + line') : `${item.noktaSirasi.length} ${msg('nokta', 'points')}`;
+    kart.innerHTML = `<button class="lc-del" data-id="${item.id}">✕</button>${kucukKutuphaneSVG(item)}<div class="lc-name">${kacisXML(item.ad)}</div><div class="lc-meta">${metaMetni}</div>`;
+    kart.addEventListener('click', (e)=>{
+      if(e.target.closest('.lc-del')) return;
+      kutuphanedenYukle(item);
+    });
+    kart.querySelector('.lc-del').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      sekilKutuphanesi = sekilKutuphanesi.filter(x=>x.id !== item.id);
+      renderKutuphane();
+      bildirimGoster(msg('Şekil kütüphaneden silindi.', 'Shape deleted from library.'));
+    });
+    strip.appendChild(kart);
+  });
+}
+
+function kutuphanedenYukle(item){
+  if(item.tip === 'daire-cizgi'){
+    durum.kalpModu = 'daireCizgi';
+    durum.daire = { ...item.daire };
+    kalpModuButonlariGuncelle();
+    guncelleHerSey();
+    if(durum.gelismisMod) daireCizgiKontrolleriGuncelle();
+    bildirimGoster(msg(`"${item.ad}" yüklendi.`, `"${item.ad}" loaded.`));
+    return;
+  }
+  durum.kalpModu = 'noktasal';
+  kalpModuButonlariGuncelle();
+  durum.noktalar = noktalariKopyala(item.noktalar, item.noktaSirasi);
+  durum.noktaSirasi = [...item.noktaSirasi];
+  durum.noktaEslesik = item.noktaEslesik ? {...item.noktaEslesik} : { solDis:'sagDis', solUst:'sagUst', sagDis:'solDis', sagUst:'solUst' };
+  durum.gerginlik = item.gerginlik || 1;
+  durum.seciliNokta = null;
+  gerginlikKaydirici.value = durum.gerginlik;
+  gerginlikDeger.textContent = durum.gerginlik.toFixed(2);
+  noktaSilDugme.disabled = true;
+  let maxSayi = 0;
+  durum.noktaSirasi.forEach(k=>{
+    const eslesme = /^p(\d+)$/.exec(k);
+    if(eslesme) maxSayi = Math.max(maxSayi, Number(eslesme[1]));
+  });
+  durum.noktaSayaci = maxSayi + 1;
+  guncelleHerSey();
+  if(durum.gelismisMod) noktaEditoruCiz();
+  bildirimGoster(msg(`"${item.ad}" yüklendi.`, `"${item.ad}" loaded.`));
+}
+
+document.getElementById('btnKutuphaneyeKaydet').addEventListener('click', ()=>{
+  const adGirdisi = document.getElementById('sekilAdiGirdi');
+  const ad = adGirdisi.value.trim() || msg(`Şekil ${sekilKutuphanesi.length+1}`, `Shape ${sekilKutuphanesi.length+1}`);
+  const kayitId = 'sk_' + Date.now().toString(36) + '_' + Math.floor(Math.random()*1000);
+
+  if(durum.kalpModu === 'daireCizgi'){
+    sekilKutuphanesi.unshift({ id: kayitId, ad, tip: 'daire-cizgi', daire: { ...durum.daire }});
+  } else {
+    sekilKutuphanesi.unshift({ id: kayitId, ad, tip: 'noktasal', noktalar: noktalariKopyala(durum.noktalar, durum.noktaSirasi), noktaSirasi: [...durum.noktaSirasi], noktaEslesik: {...durum.noktaEslesik}, gerginlik: durum.gerginlik });
+  }
+  adGirdisi.value = '';
+  renderKutuphane();
+  bildirimGoster(msg('Şekil kütüphaneye kaydedildi.', 'Shape saved to library.'));
+});
+
+document.getElementById('btnKutuphaneIndir').addEventListener('click', ()=>{
+  if(sekilKutuphanesi.length === 0){ bildirimGoster(msg('Önce bir şekil kaydedin.', 'Save a shape first.')); return; }
+  const blob = new Blob([JSON.stringify(sekilKutuphanesi, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `gracie_sekil_kutuphanesi_${Date.now()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  bildirimGoster(msg('Kütüphane JSON olarak indirildi.', 'Library downloaded as JSON.'));
+});
+
+document.getElementById('btnKutuphaneTemizle').addEventListener('click', ()=>{
+  if(sekilKutuphanesi.length === 0){ bildirimGoster(msg('Kütüphane zaten boş.', 'Library is already empty.')); return; }
+  sekilKutuphanesi = [];
+  renderKutuphane();
+  bildirimGoster(msg('Kütüphane temizlendi.', 'Library cleared.'));
+});
+
+document.getElementById('kutuphaneDosyaGirdi').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      const liste = Array.isArray(data) ? data : [data];
+      const gecerli = liste.filter(x => x && ((x.tip === 'daire-cizgi' && x.daire && typeof x.daire.r === 'number') || (x.noktalar && Array.isArray(x.noktaSirasi))));
+      if(gecerli.length === 0){ throw new Error('geçersiz içerik'); }
+      const mevcutIdler = new Set(sekilKutuphanesi.map(x=>x.id));
+      gecerli.forEach(v=>{
+        if(!v.id || mevcutIdler.has(v.id)){ v.id = 'sk_' + Date.now().toString(36) + '_' + Math.floor(Math.random()*1000); }
+        if(!v.ad) v.ad = msg('İsimsiz Şekil', 'Unnamed Shape');
+        if(!v.tip) v.tip = 'noktasal';
+        if(v.tip === 'noktasal' && typeof v.gerginlik !== 'number') v.gerginlik = 1;
+        sekilKutuphanesi.unshift(v);
+      });
+      renderKutuphane();
+      bildirimGoster(msg(`${gecerli.length} şekil kütüphaneye yüklendi.`, `${gecerli.length} shape(s) loaded into library.`));
+    }catch(err){ bildirimGoster(msg('Geçersiz JSON dosyası.', 'Invalid JSON file.')); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+renderKutuphane();
+
+/* ============ BİLDİRİM ============ */
+let bildirimZamanlayici = null;
+function bildirimGoster(mesaj){
+  const toast = document.getElementById('toast');
+  toast.textContent = mesaj;
+  toast.classList.add('show');
+  clearTimeout(bildirimZamanlayici);
+  bildirimZamanlayici = setTimeout(()=> toast.classList.remove('show'), 2200);
+}
+
+/* ============ DIŞA AKTARMA VE VEKTÖREL İŞLEMLER ============ */
+function dosyaAdiUret(uzanti){
+  const sekilKismi = durum.emojiModu ? 'emoji' : `${durum.temelSekil}-${durum.sekil}`;
+  return `gracie-${sekilKismi}-${durum.genislik}x${durum.yukseklik}.${uzanti}`;
+}
+
+document.getElementById('svgIndirDugme').addEventListener('click', async ()=>{
+  const btn = document.getElementById('svgIndirDugme');
+  const orijinalMetin = btn.innerHTML;
+  btn.innerHTML = msg('⌛ Vektör Hazırlanıyor...', '⌛ Preparing Vector...');
+  btn.disabled = true;
+
+  try {
+      const svgMetni = await svgUret('export', true); // true = Vektörel path oluştur!
+      const blob = new Blob([svgMetni], {type:'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = dosyaAdiUret('svg');
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      bildirimGoster(msg('Bağımsız Vektörel SVG indirildi.', 'Standalone vector SVG downloaded.'));
+  } catch (err) {
+      console.error(err);
+      bildirimGoster(msg('Vektör çiziminde hata oluştu.', 'An error occurred while drawing the vector.'));
+  }
+
+  btn.innerHTML = orijinalMetin;
+  btn.disabled = false;
+});
+
+document.getElementById('pngIndirDugme').addEventListener('click', async ()=>{
+  const btn = document.getElementById('pngIndirDugme');
+  const orijinalMetin = btn.innerHTML;
+  btn.innerHTML = msg('⌛ PNG Hazırlanıyor...', '⌛ Preparing PNG...');
+  btn.disabled = true;
+  
+  try {
+      // isExport: true göndererek SVG'nin Canvas'a girmeden önce tamamen bağımsız vektörlere çevrilmesini garantiliyoruz.
+      const svgMetni = await svgUret('export', true);
+      const svg64 = btoa(unescape(encodeURIComponent(svgMetni)));
+      const img = new Image();
+      img.onload = function(){
+        const canvas = document.createElement('canvas');
+        canvas.width = durum.genislik;
+        canvas.height = durum.yukseklik;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, durum.genislik, durum.yukseklik);
+        canvas.toBlob(function(pngBlob){
+          const url = URL.createObjectURL(pngBlob);
+          const a = document.createElement('a');
+          a.href = url; a.download = dosyaAdiUret('png');
+          document.body.appendChild(a); a.click(); a.remove();
+          URL.revokeObjectURL(url);
+          bildirimGoster(msg('Vektörel Dönüşümlü PNG indirildi.', 'PNG converted from vector downloaded.'));
+          btn.innerHTML = orijinalMetin;
+          btn.disabled = false;
+        }, 'image/png');
+      };
+      img.src = 'data:image/svg+xml;base64,' + svg64;
+  } catch (err) {
+      console.error(err);
+      bildirimGoster(msg('Çizim sırasında hata oluştu.', 'An error occurred while drawing.'));
+      btn.innerHTML = orijinalMetin;
+      btn.disabled = false;
+  }
+});
+
+/* ============ MOD DEĞİŞTİRİCİ (Logo / UI / Gradyan) ============ */
+const logoTasarimBolumu = document.getElementById('logoTasarimBolumu');
+const uiTasarimBolumu = document.getElementById('uiTasarimBolumu');
+const gradyanTasarimBolumu = document.getElementById('gradyanTasarimBolumu');
+document.querySelectorAll('#modDegistirici .mod-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const hedefMod = btn.dataset.mod;
+    document.querySelectorAll('#modDegistirici .mod-dugme').forEach(b=>b.classList.toggle('aktif', b===btn));
+    logoTasarimBolumu.style.display = hedefMod === 'logo' ? 'block' : 'none';
+    uiTasarimBolumu.style.display = hedefMod === 'ui' ? 'block' : 'none';
+    gradyanTasarimBolumu.style.display = hedefMod === 'gradyan' ? 'block' : 'none';
+    if(hedefMod === 'ui') uiOnizlemeGuncelle();
+    if(hedefMod === 'gradyan') gradyanOnizlemeGuncelle();
+  });
+});
+
+/* ============ UI TASARIM MODU: PANEL & BUTON ============ */
+let uiDurum = {
+  panel: {
+    arkaplanModu: 'gradyan', // 'gradyan' | 'duz' | 'anahat'
+    renk1: '#0089c4', renk2: '#00aff0',
+    yaricap: 20,
+    golge: 3,
+    dolgu: 28,
+    kenarRenk: '#d9eef8',
+    kenarKalinlik: 0,
+    baslik: 'Panel Başlığı',
+    baslikGoster: true,
+    metin: 'Bu bir örnek panel açıklamasıdır.',
+    metinGoster: true
+  },
+  buton: {
+    stil: 'dolgu',
+    sekil: 'hap',
+    boyut: 'orta',
+    renk1: '#0089c4', renk2: '#00aff0',
+    yazi: 'Devam Et',
+    yaziGoster: true,
+    ikon: '→'
+  }
+};
+
+const GOLGE_HARITASI = [
+  'none',
+  '0 2px 6px rgba(11,42,60,0.10)',
+  '0 4px 14px rgba(11,42,60,0.12)',
+  '0 10px 30px rgba(0,130,190,0.16)',
+  '0 16px 40px rgba(0,130,190,0.22)',
+  '0 24px 60px rgba(0,130,190,0.28)'
+];
+const BUTON_BOYUT_HARITASI = {
+  kucuk: { padding:'8px 18px', fontSize:'13px' },
+  orta:  { padding:'12px 26px', fontSize:'15px' },
+  buyuk: { padding:'16px 34px', fontSize:'17px' }
+};
+const BUTON_SEKIL_HARITASI = { hap:'999px', yuvarlak:'14px', kare:'6px' };
+
+function uiPaletSatiriOlustur(elId, hedefSetter){
+  const kapsayici = document.getElementById(elId);
+  PALET_LISTESI.forEach(p=>{
+    const nokta = document.createElement('div');
+    nokta.className = 'palet-nokta';
+    nokta.title = ad(p);
+    nokta.style.background = `linear-gradient(135deg, ${p.renk1}, ${p.renk2})`;
+    nokta.addEventListener('click', ()=>{ hedefSetter(p); uiOnizlemeGuncelle(); });
+    kapsayici.appendChild(nokta);
+  });
+}
+uiPaletSatiriOlustur('pnlPaletSatiri', p=>{
+  uiDurum.panel.renk1 = p.renk1; uiDurum.panel.renk2 = p.renk2;
+  document.getElementById('pnlRenk1Girdi').value = p.renk1;
+  document.getElementById('pnlRenk2Girdi').value = p.renk2;
+});
+uiPaletSatiriOlustur('btnPaletSatiri', p=>{
+  uiDurum.buton.renk1 = p.renk1; uiDurum.buton.renk2 = p.renk2;
+  document.getElementById('btnRenk1Girdi').value = p.renk1;
+  document.getElementById('btnRenk2Girdi').value = p.renk2;
+});
+
+/* ---- Panel kontrolleri ---- */
+const pnlRenk2Alani = document.getElementById('pnlRenk2Alani');
+const pnlKenarRenkAlani = document.getElementById('pnlKenarRenkAlani');
+const pnlKenarKalinlikEtiket = document.getElementById('pnlKenarKalinlikEtiket');
+
+function pnlArkaplanAlanlariniGuncelle(){
+  const mod = uiDurum.panel.arkaplanModu;
+  pnlRenk2Alani.style.display = mod === 'gradyan' ? '' : 'none';
+  pnlKenarRenkAlani.style.display = mod === 'anahat' ? 'none' : '';
+  pnlKenarKalinlikEtiket.textContent = mod === 'anahat' ? msg('Çerçeve Kalınlığı', 'Outline Width') : msg('Kenar Kalınlığı', 'Border Width');
+}
+
+document.querySelectorAll('#pnlModSatiri .bicem-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    uiDurum.panel.arkaplanModu = btn.dataset.mod;
+    document.querySelectorAll('#pnlModSatiri .bicem-dugme').forEach(b=>b.classList.remove('aktif'));
+    btn.classList.add('aktif');
+    if(uiDurum.panel.arkaplanModu === 'anahat' && uiDurum.panel.kenarKalinlik === 0){
+      uiDurum.panel.kenarKalinlik = 3;
+      pnlKenarKaydirici.value = 3;
+      document.getElementById('pnlKenarDeger').textContent = '3';
+    }
+    pnlArkaplanAlanlariniGuncelle();
+    uiOnizlemeGuncelle();
+  });
+});
+document.getElementById('pnlRenk1Girdi').addEventListener('input', e=>{ uiDurum.panel.renk1 = e.target.value; uiOnizlemeGuncelle(); });
+document.getElementById('pnlRenk2Girdi').addEventListener('input', e=>{ uiDurum.panel.renk2 = e.target.value; uiOnizlemeGuncelle(); });
+const pnlYaricapKaydirici = document.getElementById('pnlYaricapKaydirici');
+pnlYaricapKaydirici.addEventListener('input', e=>{ uiDurum.panel.yaricap = Number(e.target.value); document.getElementById('pnlYaricapDeger').textContent = e.target.value; uiOnizlemeGuncelle(); });
+document.getElementById('pnlGolgeKaydirici').addEventListener('input', e=>{ uiDurum.panel.golge = Number(e.target.value); uiOnizlemeGuncelle(); });
+const pnlDolguKaydirici = document.getElementById('pnlDolguKaydirici');
+pnlDolguKaydirici.addEventListener('input', e=>{ uiDurum.panel.dolgu = Number(e.target.value); document.getElementById('pnlDolguDeger').textContent = e.target.value; uiOnizlemeGuncelle(); });
+document.getElementById('pnlKenarRenkGirdi').addEventListener('input', e=>{ uiDurum.panel.kenarRenk = e.target.value; uiOnizlemeGuncelle(); });
+const pnlKenarKaydirici = document.getElementById('pnlKenarKaydirici');
+pnlKenarKaydirici.addEventListener('input', e=>{ uiDurum.panel.kenarKalinlik = Number(e.target.value); document.getElementById('pnlKenarDeger').textContent = e.target.value; uiOnizlemeGuncelle(); });
+const pnlBaslikGirdi = document.getElementById('pnlBaslikGirdi');
+const pnlBaslikGosterAnahtari = document.getElementById('pnlBaslikGosterAnahtari');
+pnlBaslikGosterAnahtari.addEventListener('click', ()=>{
+  uiDurum.panel.baslikGoster = !uiDurum.panel.baslikGoster;
+  pnlBaslikGosterAnahtari.classList.toggle('acik', uiDurum.panel.baslikGoster);
+  pnlBaslikGirdi.disabled = !uiDurum.panel.baslikGoster;
+  uiOnizlemeGuncelle();
+});
+document.getElementById('pnlBaslikGirdi').addEventListener('input', e=>{ uiDurum.panel.baslik = e.target.value || 'Panel'; uiOnizlemeGuncelle(); });
+const pnlMetinGirdi = document.getElementById('pnlMetinGirdi');
+const pnlMetinGosterAnahtari = document.getElementById('pnlMetinGosterAnahtari');
+pnlMetinGosterAnahtari.addEventListener('click', ()=>{
+  uiDurum.panel.metinGoster = !uiDurum.panel.metinGoster;
+  pnlMetinGosterAnahtari.classList.toggle('acik', uiDurum.panel.metinGoster);
+  pnlMetinGirdi.disabled = !uiDurum.panel.metinGoster;
+  uiOnizlemeGuncelle();
+});
+document.getElementById('pnlMetinGirdi').addEventListener('input', e=>{ uiDurum.panel.metin = e.target.value; uiOnizlemeGuncelle(); });
+pnlArkaplanAlanlariniGuncelle();
+
+
+/* ---- Buton kontrolleri ---- */
+document.querySelectorAll('#btnStilSatiri .bicem-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    uiDurum.buton.stil = btn.dataset.stil;
+    document.querySelectorAll('#btnStilSatiri .bicem-dugme').forEach(b=>b.classList.remove('aktif'));
+    btn.classList.add('aktif');
+    uiOnizlemeGuncelle();
+  });
+});
+document.querySelectorAll('#btnSekilSatiri .bicem-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    uiDurum.buton.sekil = btn.dataset.sekil;
+    document.querySelectorAll('#btnSekilSatiri .bicem-dugme').forEach(b=>b.classList.remove('aktif'));
+    btn.classList.add('aktif');
+    uiOnizlemeGuncelle();
+  });
+});
+document.querySelectorAll('#btnBoyutSatiri .bicem-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    uiDurum.buton.boyut = btn.dataset.boyut;
+    document.querySelectorAll('#btnBoyutSatiri .bicem-dugme').forEach(b=>b.classList.remove('aktif'));
+    btn.classList.add('aktif');
+    uiOnizlemeGuncelle();
+  });
+});
+document.getElementById('btnRenk1Girdi').addEventListener('input', e=>{ uiDurum.buton.renk1 = e.target.value; uiOnizlemeGuncelle(); });
+document.getElementById('btnRenk2Girdi').addEventListener('input', e=>{ uiDurum.buton.renk2 = e.target.value; uiOnizlemeGuncelle(); });
+const btnYaziGirdi = document.getElementById('btnYaziGirdi');
+const btnYaziGosterAnahtari = document.getElementById('btnYaziGosterAnahtari');
+btnYaziGosterAnahtari.addEventListener('click', ()=>{
+  uiDurum.buton.yaziGoster = !uiDurum.buton.yaziGoster;
+  btnYaziGosterAnahtari.classList.toggle('acik', uiDurum.buton.yaziGoster);
+  btnYaziGirdi.disabled = !uiDurum.buton.yaziGoster;
+  uiOnizlemeGuncelle();
+});
+document.getElementById('btnYaziGirdi').addEventListener('input', e=>{ uiDurum.buton.yazi = e.target.value || 'Buton'; uiOnizlemeGuncelle(); });
+document.getElementById('btnIkonGirdi').addEventListener('input', e=>{ uiDurum.buton.ikon = e.target.value; uiOnizlemeGuncelle(); });
+
+/* ---- UI iç sekme geçişi (Panel / Buton) ---- */
+document.querySelectorAll('#uiSekmeSatiri .sekme-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const hedef = btn.dataset.uisekme;
+    document.querySelectorAll('#uiSekmeSatiri .sekme-dugme').forEach(b=>b.classList.toggle('aktif', b===btn));
+    document.querySelectorAll('.sekme-panel[data-uipanel]').forEach(p=>p.classList.toggle('aktif', p.dataset.uipanel === hedef));
+  });
+});
+
+/* ---- Kod sekmesi geçişi (CSS / HTML) ---- */
+let uiAktifKodSekmesi = 'css';
+document.querySelectorAll('#uiKodSekmeSatiri .sekme-dugme').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    uiAktifKodSekmesi = btn.dataset.kod;
+    document.querySelectorAll('#uiKodSekmeSatiri .sekme-dugme').forEach(b=>b.classList.toggle('aktif', b===btn));
+    document.getElementById('uiKodCSS').style.display = uiAktifKodSekmesi === 'css' ? 'block' : 'none';
+    document.getElementById('uiKodHTML').style.display = uiAktifKodSekmesi === 'html' ? 'block' : 'none';
+  });
+});
+
+/* ---- Ana güncelleme fonksiyonu: önizleme + kod ---- */
+function uiOnizlemeGuncelle(){
+  const p = uiDurum.panel, b = uiDurum.buton;
+  const panelEl = document.getElementById('uiOnizlemePanel');
+  const baslikEl = document.getElementById('uiOnizlemeBaslik');
+  const metinEl = document.getElementById('uiOnizlemeMetin');
+  const butonEl = document.getElementById('uiOnizlemeButon');
+
+  let panelArkaPlan, panelBorder, panelMetinRengi, altMetinRengi;
+  if(p.arkaplanModu === 'gradyan'){
+    panelArkaPlan = `linear-gradient(135deg, ${p.renk1}, ${p.renk2})`;
+    panelBorder = p.kenarKalinlik + 'px solid ' + p.kenarRenk;
+    panelMetinRengi = '#ffffff'; altMetinRengi = 'rgba(255,255,255,0.92)';
+  } else if(p.arkaplanModu === 'duz'){
+    panelArkaPlan = p.renk1;
+    panelBorder = p.kenarKalinlik + 'px solid ' + p.kenarRenk;
+    panelMetinRengi = '#ffffff'; altMetinRengi = 'rgba(255,255,255,0.92)';
+  } else { // anahat
+    panelArkaPlan = 'transparent';
+    panelBorder = p.kenarKalinlik + 'px solid ' + p.renk1;
+    panelMetinRengi = p.renk1; altMetinRengi = p.renk1;
+  }
+  panelEl.style.background = panelArkaPlan;
+  panelEl.style.borderRadius = p.yaricap + 'px';
+  panelEl.style.boxShadow = GOLGE_HARITASI[p.golge];
+  panelEl.style.padding = p.dolgu + 'px';
+  panelEl.style.border = panelBorder;
+  panelEl.style.color = panelMetinRengi;
+  panelEl.style.width = '340px';
+  panelEl.style.boxSizing = 'border-box';
+  baslikEl.textContent = p.baslik;
+  baslikEl.style.color = panelMetinRengi;
+  baslikEl.style.fontSize = '20px';
+  baslikEl.style.display = p.baslikGoster ? 'block' : 'none';
+  metinEl.textContent = p.metin;
+  metinEl.style.color = altMetinRengi;
+  metinEl.style.fontSize = '14px';
+  metinEl.style.display = p.metinGoster ? 'block' : 'none';
+
+  const boyutTanim = BUTON_BOYUT_HARITASI[b.boyut];
+  const butonIkonKismi = b.ikon ? b.ikon + (b.yaziGoster ? ' ' : '') : '';
+  butonEl.textContent = butonIkonKismi + (b.yaziGoster ? b.yazi : '');
+  butonEl.style.padding = boyutTanim.padding;
+  butonEl.style.fontSize = boyutTanim.fontSize;
+  butonEl.style.borderRadius = BUTON_SEKIL_HARITASI[b.sekil];
+  butonEl.style.fontWeight = '700';
+  butonEl.style.cursor = 'pointer';
+  butonEl.style.fontFamily = 'inherit';
+  if(b.stil === 'dolgu'){
+    butonEl.style.background = `linear-gradient(135deg, ${b.renk1}, ${b.renk2})`;
+    butonEl.style.color = '#ffffff';
+    butonEl.style.border = 'none';
+  } else if(b.stil === 'anahat'){
+    butonEl.style.background = 'transparent';
+    butonEl.style.color = b.renk1;
+    butonEl.style.border = `2px solid ${b.renk1}`;
+  } else {
+    butonEl.style.background = 'transparent';
+    butonEl.style.color = b.renk1;
+    butonEl.style.border = 'none';
+  }
+
+  uiKoduUret();
+}
+
+function uiKoduUret(){
+  const p = uiDurum.panel, b = uiDurum.buton;
+  let panelBg, panelBorderCSS, panelMetinRengi, altMetinRengi;
+  if(p.arkaplanModu === 'gradyan'){
+    panelBg = `linear-gradient(135deg, ${p.renk1}, ${p.renk2})`;
+    panelBorderCSS = `${p.kenarKalinlik}px solid ${p.kenarRenk}`;
+    panelMetinRengi = '#ffffff'; altMetinRengi = 'rgba(255,255,255,0.92)';
+  } else if(p.arkaplanModu === 'duz'){
+    panelBg = p.renk1;
+    panelBorderCSS = `${p.kenarKalinlik}px solid ${p.kenarRenk}`;
+    panelMetinRengi = '#ffffff'; altMetinRengi = 'rgba(255,255,255,0.92)';
+  } else {
+    panelBg = 'transparent';
+    panelBorderCSS = `${p.kenarKalinlik}px solid ${p.renk1}`;
+    panelMetinRengi = p.renk1; altMetinRengi = p.renk1;
+  }
+  const boyutTanim = BUTON_BOYUT_HARITASI[b.boyut];
+  let butonCSS;
+  if(b.stil === 'dolgu'){
+    butonCSS = `  background: linear-gradient(135deg, ${b.renk1}, ${b.renk2});\n  color: #ffffff;\n  border: none;`;
+  } else if(b.stil === 'anahat'){
+    butonCSS = `  background: transparent;\n  color: ${b.renk1};\n  border: 2px solid ${b.renk1};`;
+  } else {
+    butonCSS = `  background: transparent;\n  color: ${b.renk1};\n  border: none;`;
+  }
+
+  const css = `.ui-panel {
+  background: ${panelBg};
+  border-radius: ${p.yaricap}px;
+  padding: ${p.dolgu}px;
+  border: ${panelBorderCSS};
+  box-shadow: ${GOLGE_HARITASI[p.golge]};
+  color: ${panelMetinRengi};
+  max-width: 360px;
+  box-sizing: border-box;
+}
+.ui-panel-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: ${panelMetinRengi};
+}
+.ui-panel-text {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: ${altMetinRengi};
+}
+.ui-button {
+${butonCSS}
+  border-radius: ${BUTON_SEKIL_HARITASI[b.sekil]};
+  padding: ${boyutTanim.padding};
+  font-size: ${boyutTanim.fontSize};
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+}
+.ui-button:hover { opacity: .9; }
+.ui-button:active { transform: scale(0.97); }`;
+
+  const baslikSatiri = p.baslikGoster ? `\n  <h3 class="ui-panel-title">${kacisXML(p.baslik)}</h3>` : '';
+  const metinSatiri = p.metinGoster ? `\n  <p class="ui-panel-text">${kacisXML(p.metin)}</p>` : '';
+  const butonIcerik = (b.ikon ? kacisXML(b.ikon) + (b.yaziGoster ? ' ' : '') : '') + (b.yaziGoster ? kacisXML(b.yazi) : '');
+  const html = `<div class="ui-panel">${baslikSatiri}${metinSatiri}
+  <button class="ui-button">${butonIcerik}</button>
+</div>`;
+
+  document.getElementById('uiKodCSS').textContent = css;
+  document.getElementById('uiKodHTML').textContent = html;
+}
+
+document.getElementById('uiKodKopyalaDugme').addEventListener('click', async ()=>{
+  const metin = uiAktifKodSekmesi === 'css'
+    ? document.getElementById('uiKodCSS').textContent
+    : document.getElementById('uiKodHTML').textContent;
+  try{
+    await navigator.clipboard.writeText(metin);
+    bildirimGoster(msg('Kod panoya kopyalandı.', 'Code copied to clipboard.'));
+  }catch(err){
+    const gizliAlan = document.createElement('textarea');
+    gizliAlan.value = metin;
+    document.body.appendChild(gizliAlan);
+    gizliAlan.select();
+    try{ document.execCommand('copy'); bildirimGoster(msg('Kod panoya kopyalandı.', 'Code copied to clipboard.')); }
+    catch(e2){ bildirimGoster(msg('Kopyalama başarısız oldu.', 'Copy failed.')); }
+    gizliAlan.remove();
+  }
+});
+
+function uiElementPNGIndir(elementId, dosyaAdi, btn){
+  const orijinalMetin = btn.innerHTML;
+  btn.innerHTML = msg('⌛ Hazırlanıyor...', '⌛ Preparing...');
+  btn.disabled = true;
+  try{
+    const el = document.getElementById(elementId);
+    const rect = el.getBoundingClientRect();
+    const kenarBosluk = 24;
+    const w = Math.ceil(rect.width) + kenarBosluk*2;
+    const h = Math.ceil(rect.height) + kenarBosluk*2;
+    const klon = el.cloneNode(true);
+    klon.style.margin = kenarBosluk + 'px';
+    const xhtml = new XMLSerializer().serializeToString(klon);
+    const svgMetni = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:'Quicksand',sans-serif;">${xhtml}</div></foreignObject></svg>`;
+    const svg64 = btoa(unescape(encodeURIComponent(svgMetni)));
+    const img = new Image();
+    img.onload = () => {
+      const olcek = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = w*olcek; canvas.height = h*olcek;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(olcek, olcek);
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob(pngBlob=>{
+        const url = URL.createObjectURL(pngBlob);
+        const a = document.createElement('a');
+        a.href = url; a.download = dosyaAdi;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        bildirimGoster(msg('PNG (saydam arka plan) indirildi.', 'PNG (transparent background) downloaded.'));
+        btn.innerHTML = orijinalMetin;
+        btn.disabled = false;
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      bildirimGoster(msg('PNG oluşturulamadı. Tarayıcın bu özelliği desteklemiyor olabilir.', 'Could not create PNG. Your browser may not support this feature.'));
+      btn.innerHTML = orijinalMetin;
+      btn.disabled = false;
+    };
+    img.src = 'data:image/svg+xml;base64,' + svg64;
+  }catch(err){
+    console.error(err);
+    bildirimGoster(msg('PNG oluşturulurken hata oluştu.', 'An error occurred creating the PNG.'));
+    btn.innerHTML = orijinalMetin;
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('uiPngIndirDugme').addEventListener('click', ()=>{
+  uiElementPNGIndir('uiOnizlemePanel', 'gracie-ui-panel.png', document.getElementById('uiPngIndirDugme'));
+});
+document.getElementById('uiButonPngIndirDugme').addEventListener('click', ()=>{
+  uiElementPNGIndir('uiOnizlemeButon', 'gracie-ui-buton.png', document.getElementById('uiButonPngIndirDugme'));
+});
+
+uiOnizlemeGuncelle();
+
+/* ============ GRADYAN TASARIM MODU ============ */
+const GRADYAN_BOYUT_ONAYARLARI = [
+  {id:'linkedin-arkaplan', ad:'LinkedIn Arka Planı',    adEn:'LinkedIn Background', w:1584, h:396},
+  {id:'ig-post',           ad:'Instagram Gönderisi',     adEn:'Instagram Post',      w:1080, h:1080},
+  {id:'ig-hikaye',         ad:'Instagram Hikaye',        adEn:'Instagram Story',     w:1080, h:1920},
+  {id:'x-baslik',          ad:'X (Twitter) Başlık',      adEn:'X (Twitter) Header',  w:1500, h:500},
+  {id:'fb-kapak',          ad:'Facebook Kapak',          adEn:'Facebook Cover',      w:820,  h:312},
+  {id:'yt-banner',         ad:'YouTube Banner',          adEn:'YouTube Banner',      w:2560, h:1440},
+  {id:'masaustu',          ad:'Masaüstü Duvar Kağıdı',   adEn:'Desktop Wallpaper',   w:1920, h:1080},
+  {id:'telefon',           ad:'Telefon Duvar Kağıdı',    adEn:'Phone Wallpaper',     w:1170, h:2532},
+];
+
+const GRADYAN_TIP_LISTESI = [
+  {id:'coklu',    ad:'Çok Renkli',  adEn:'Multicolor',  aciklama:'Seçtiğin tüm renklerin düz geçişi',        aciklamaEn:'A smooth blend across all your colors',    aci:true,  karistir:false},
+  {id:'duzensiz', ad:'Düzensiz',    adEn:'Irregular',   aciklama:'Organik, yumuşak kenarlı renk lekeleri',    aciklamaEn:'Organic, soft-edged color blobs',           aci:false, karistir:true},
+  {id:'bulanik',  ad:'Bulanık',     adEn:'Blurred',      aciklama:'Yoğun bulanıklıkla eriyen renkler',        aciklamaEn:'Colors melted together with heavy blur',    aci:false, karistir:true},
+  {id:'keskin',   ad:'Keskin',      adEn:'Edgy',         aciklama:'Köşeli, çok yüzeyli (low-poly) desen',     aciklamaEn:'Faceted, low-poly geometric pattern',       aci:true,  karistir:true},
+  {id:'retro',    ad:'Retro',       adEn:'Retro',        aciklama:'Şeritli gün batımı ve parlayan güneş',     aciklamaEn:'Banded sunset with a glowing sun',          aci:false, karistir:false},
+  {id:'hacimli',  ad:'Hacimli Mesh',adEn:'Volume Mesh',  aciklama:'Işık/gölge katmanlı, derinlikli mesh',     aciklamaEn:'Layered light & shadow for a 3D mesh feel', aci:false, karistir:true},
+];
+
+let gradyanDurum = {
+  tip: 'coklu',
+  aci: 135,
+  renkler: ['#0089c4', '#00aff0'],
+  tohum: 1,
+  genislik: 1584,
+  yukseklik: 396,
+  aktifOnAyar: 'linkedin-arkaplan',
+};
+
+function gradyanVektoru(aciDeg, w, h){
+  const rad = aciDeg * Math.PI / 180;
+  const cx = w / 2, cy = h / 2;
+  const r = Math.sqrt(w * w + h * h) / 2;
+  return {
+    x1: (cx - Math.cos(rad) * r).toFixed(2), y1: (cy - Math.sin(rad) * r).toFixed(2),
+    x2: (cx + Math.cos(rad) * r).toFixed(2), y2: (cy + Math.sin(rad) * r).toFixed(2),
+  };
+}
+
+/* ---- Renk karıştırma yardımcıları ---- */
+function gradyanHexRgb(hex){
+  const h = hex.replace('#', '');
+  return [parseInt(h.substring(0, 2), 16), parseInt(h.substring(2, 4), 16), parseInt(h.substring(4, 6), 16)];
+}
+function gradyanRgbHex(r, g, b){
+  const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  return `#${c(r)}${c(g)}${c(b)}`;
+}
+function gradyanRenkKaristir(hex1, hex2, t){
+  const [r1, g1, b1] = gradyanHexRgb(hex1);
+  const [r2, g2, b2] = gradyanHexRgb(hex2);
+  return gradyanRgbHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
+}
+function gradyanRenkOrnekle(renkler, t){
+  if(renkler.length === 1) return renkler[0];
+  const konum = Math.max(0, Math.min(1, t)) * (renkler.length - 1);
+  const i = Math.min(renkler.length - 2, Math.floor(konum));
+  return gradyanRenkKaristir(renkler[i], renkler[i + 1], konum - i);
+}
+function gradyanPRNGOlustur(tohum){
+  let t = (tohum >>> 0) || 1;
+  return function(){
+    t |= 0; t = (t + 0x6D2B79F5) | 0;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---- Tip üreticileri: her biri {defs, body} döndürür ---- */
+function gradyanCokluUret(renkler, w, h, aci){
+  const v = gradyanVektoru(aci, w, h);
+  const duraklar = renkler.map((r, i) => `<stop offset="${(i / (renkler.length - 1) * 100).toFixed(1)}%" stop-color="${r}"/>`).join('');
+  return {
+    defs: `<linearGradient id="gradyanGrad" gradientUnits="userSpaceOnUse" x1="${v.x1}" y1="${v.y1}" x2="${v.x2}" y2="${v.y2}">${duraklar}</linearGradient>`,
+    body: `<rect x="0" y="0" width="${w}" height="${h}" fill="url(#gradyanGrad)"/>`,
+  };
+}
+
+function gradyanBlobKumesiUret(renkler, w, h, tohum, opts){
+  const {blobOlcek = 0.55, opaklik = 0.85, ekBlur = 0, koreDurak = 45} = opts || {};
+  const rnd = gradyanPRNGOlustur(tohum);
+  const buyukKenar = Math.max(w, h);
+  let defs = '';
+  const blobParcalari = [];
+  renkler.forEach((renk, i) => {
+    const cx = (0.12 + rnd() * 0.76) * w;
+    const cy = (0.12 + rnd() * 0.76) * h;
+    const r = buyukKenar * blobOlcek * (0.55 + rnd() * 0.65);
+    const gid = `gBlob${i}`;
+    defs += `<radialGradient id="${gid}" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${renk}" stop-opacity="${opaklik}"/>
+      <stop offset="${koreDurak}%" stop-color="${renk}" stop-opacity="${opaklik}"/>
+      <stop offset="100%" stop-color="${renk}" stop-opacity="0"/>
+    </radialGradient>`;
+    blobParcalari.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${gid})"/>`);
+  });
+  let body = `<rect x="0" y="0" width="${w}" height="${h}" fill="${renkler[0]}"/>`;
+  if(ekBlur > 0){
+    const fid = 'gBlur';
+    defs += `<filter id="${fid}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${ekBlur.toFixed(1)}"/></filter>`;
+    body += `<g filter="url(#${fid})">${blobParcalari.join('')}</g>`;
+  } else {
+    body += blobParcalari.join('');
+  }
+  return {defs, body};
+}
+
+function gradyanHacimliMeshUret(renkler, w, h, tohum){
+  const temel = gradyanBlobKumesiUret(renkler, w, h, tohum, {blobOlcek: 0.4, opaklik: 0.85, ekBlur: Math.max(w, h) * 0.015, koreDurak: 35});
+  const rnd = gradyanPRNGOlustur(tohum + 999);
+  const hx = 0.15 * w + rnd() * 0.2 * w, hy = 0.15 * h + rnd() * 0.2 * h;
+  const sx = 0.65 * w + rnd() * 0.2 * w, sy = 0.65 * h + rnd() * 0.2 * h;
+  const rr = Math.max(w, h) * 0.5;
+  const defsEk = `<radialGradient id="gHighlight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>`;
+  const bodyEk = `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${rr.toFixed(1)}" fill="url(#gHighlight)" style="mix-blend-mode:overlay"/>
+    <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rr.toFixed(1)}" fill="url(#gShadow)" style="mix-blend-mode:multiply"/>`;
+  return {defs: temel.defs + defsEk, body: temel.body + bodyEk};
+}
+
+function gradyanKeskinUret(renkler, w, h, tohum, aci){
+  const rnd = gradyanPRNGOlustur(tohum);
+  const kolonlar = 6, satirlar = 4;
+  const noktalar = [];
+  for(let j = 0; j <= satirlar; j++){
+    const satirNoktalari = [];
+    for(let i = 0; i <= kolonlar; i++){
+      let x = (i / kolonlar) * w;
+      let y = (j / satirlar) * h;
+      const kenarMi = (i === 0 || i === kolonlar || j === 0 || j === satirlar);
+      if(!kenarMi){
+        x += (rnd() - 0.5) * (w / kolonlar) * 0.7;
+        y += (rnd() - 0.5) * (h / satirlar) * 0.7;
+      }
+      satirNoktalari.push([x, y]);
+    }
+    noktalar.push(satirNoktalari);
+  }
+  const rad = aci * Math.PI / 180;
+  const dirx = Math.cos(rad), diry = Math.sin(rad);
+  const projeksiyon = (x, y) => x * dirx + y * diry;
+  let minP = Infinity, maxP = -Infinity;
+  [[0, 0], [w, 0], [0, h], [w, h]].forEach(([x, y]) => {
+    const p = projeksiyon(x, y);
+    minP = Math.min(minP, p); maxP = Math.max(maxP, p);
+  });
+  const ucgenler = [];
+  for(let j = 0; j < satirlar; j++){
+    for(let i = 0; i < kolonlar; i++){
+      const p00 = noktalar[j][i], p10 = noktalar[j][i + 1], p01 = noktalar[j + 1][i], p11 = noktalar[j + 1][i + 1];
+      ucgenler.push([p00, p10, p01]);
+      ucgenler.push([p10, p11, p01]);
+    }
+  }
+  const body = ucgenler.map(ucgen => {
+    const cx = (ucgen[0][0] + ucgen[1][0] + ucgen[2][0]) / 3;
+    const cy = (ucgen[0][1] + ucgen[1][1] + ucgen[2][1]) / 3;
+    const t = (projeksiyon(cx, cy) - minP) / (maxP - minP || 1);
+    const renk = gradyanRenkOrnekle(renkler, t);
+    const d = `M${ucgen[0][0].toFixed(1)},${ucgen[0][1].toFixed(1)} L${ucgen[1][0].toFixed(1)},${ucgen[1][1].toFixed(1)} L${ucgen[2][0].toFixed(1)},${ucgen[2][1].toFixed(1)} Z`;
+    return `<path d="${d}" fill="${renk}" stroke="${renk}" stroke-width="1"/>`;
+  }).join('');
+  return {defs: '', body};
+}
+
+function gradyanRetroUret(renkler, w, h){
+  const bantSayisi = Math.max(6, renkler.length * 2);
+  let body = '';
+  for(let i = 0; i < bantSayisi; i++){
+    const t0 = i / bantSayisi, t1 = (i + 1) / bantSayisi;
+    const renk = gradyanRenkOrnekle(renkler, (t0 + t1) / 2);
+    const y0 = t0 * h, y1 = t1 * h;
+    body += `<rect x="0" y="${y0.toFixed(1)}" width="${w}" height="${(y1 - y0 + 0.6).toFixed(1)}" fill="${renk}"/>`;
+  }
+  const gunesRenk = gradyanRenkOrnekle(renkler, 1);
+  const gunesCx = w / 2, gunesCy = h * 0.4, gunesR = Math.min(w, h) * 0.48;
+  const defs = `<clipPath id="gGunesClip"><circle cx="${gunesCx.toFixed(1)}" cy="${gunesCy.toFixed(1)}" r="${gunesR.toFixed(1)}"/></clipPath>`;
+  let cizgiler = '';
+  const cizgiSayisi = 5;
+  for(let i = 0; i < cizgiSayisi; i++){
+    const oran = 0.38 + i * 0.11;
+    const cy2 = gunesCy - gunesR + gunesR * 2 * oran;
+    const barKalinlik = gunesR * (0.06 + i * 0.018);
+    cizgiler += `<rect x="${(gunesCx - gunesR).toFixed(1)}" y="${(cy2 - barKalinlik / 2).toFixed(1)}" width="${(gunesR * 2).toFixed(1)}" height="${barKalinlik.toFixed(1)}" fill="${renkler[0]}" opacity="0.55"/>`;
+  }
+  body += `<circle cx="${gunesCx.toFixed(1)}" cy="${gunesCy.toFixed(1)}" r="${gunesR.toFixed(1)}" fill="${gunesRenk}" opacity="0.85"/>
+    <g clip-path="url(#gGunesClip)">${cizgiler}</g>`;
+  return {defs, body};
+}
+
+function gradyanSVGUret(){
+  const {tip, aci, renkler, tohum, genislik: w, yukseklik: h} = gradyanDurum;
+  let uretim;
+  if(tip === 'duzensiz') uretim = gradyanBlobKumesiUret(renkler, w, h, tohum, {blobOlcek: 0.48, opaklik: 0.95, ekBlur: 0, koreDurak: 55});
+  else if(tip === 'bulanik') uretim = gradyanBlobKumesiUret(renkler, w, h, tohum, {blobOlcek: 0.5, opaklik: 0.9, ekBlur: Math.max(w, h) * 0.1, koreDurak: 15});
+  else if(tip === 'keskin') uretim = gradyanKeskinUret(renkler, w, h, tohum, aci);
+  else if(tip === 'retro') uretim = gradyanRetroUret(renkler, w, h);
+  else if(tip === 'hacimli') uretim = gradyanHacimliMeshUret(renkler, w, h, tohum);
+  else uretim = gradyanCokluUret(renkler, w, h, aci);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs>${uretim.defs}</defs>${uretim.body}</svg>`;
+}
+
+const gradyanOnizlemeAlani = document.getElementById('gradyanOnizlemeAlani');
+const gradyanOnizlemeAdi = document.getElementById('gradyanOnizlemeAdi');
+const gradyanOnizlemeOlcu = document.getElementById('gradyanOnizlemeOlcu');
+function gradyanOnizlemeGuncelle(){
+  gradyanOnizlemeAlani.innerHTML = gradyanSVGUret();
+  const onAyar = GRADYAN_BOYUT_ONAYARLARI.find(b=>b.id===gradyanDurum.aktifOnAyar);
+  gradyanOnizlemeAdi.textContent = onAyar ? ad(onAyar) : msg('Özel Boyut', 'Custom Size');
+  gradyanOnizlemeOlcu.textContent = `${gradyanDurum.genislik} × ${gradyanDurum.yukseklik} px`;
+}
+
+const gradyanTipSatiri = document.getElementById('gradyanTipSatiri');
+const gradyanAciAlani = document.getElementById('gradyanAciAlani');
+const gradyanKaristirDugme = document.getElementById('gradyanKaristirDugme');
+function gradyanTipGorunumunuGuncelle(){
+  const tanim = GRADYAN_TIP_LISTESI.find(t=>t.id===gradyanDurum.tip);
+  gradyanAciAlani.style.display = tanim.aci ? 'flex' : 'none';
+  gradyanKaristirDugme.style.display = tanim.karistir ? 'block' : 'none';
+}
+GRADYAN_TIP_LISTESI.forEach(tanim=>{
+  const dugme = document.createElement('div');
+  dugme.className = 'boyut-dugme' + (tanim.id===gradyanDurum.tip ? ' aktif' : '');
+  dugme.innerHTML = `<div class="boyut-dugme-ad">${ad(tanim)}</div><div class="tip-dugme-aciklama">${UI_LANG==='tr' ? tanim.aciklama : tanim.aciklamaEn}</div>`;
+  dugme.addEventListener('click', ()=>{
+    gradyanDurum.tip = tanim.id;
+    document.querySelectorAll('#gradyanTipSatiri .boyut-dugme').forEach(b=>b.classList.remove('aktif'));
+    dugme.classList.add('aktif');
+    gradyanTipGorunumunuGuncelle();
+    gradyanOnizlemeGuncelle();
+  });
+  gradyanTipSatiri.appendChild(dugme);
+});
+gradyanTipGorunumunuGuncelle();
+
+const gradyanAciKaydirici = document.getElementById('gradyanAciKaydirici');
+const gradyanAciDeger = document.getElementById('gradyanAciDeger');
+gradyanAciKaydirici.addEventListener('input', ()=>{
+  gradyanDurum.aci = Number(gradyanAciKaydirici.value);
+  gradyanAciDeger.textContent = gradyanDurum.aci;
+  gradyanOnizlemeGuncelle();
+});
+
+gradyanKaristirDugme.addEventListener('click', ()=>{
+  gradyanDurum.tohum = Math.floor(Math.random() * 1e9);
+  gradyanOnizlemeGuncelle();
+});
+
+/* ---- Çok renkli liste (ekle / kaldır) ---- */
+const GRADYAN_RENK_MIN = 2, GRADYAN_RENK_MAX = 6;
+const gradyanRenkListesi = document.getElementById('gradyanRenkListesi');
+const gradyanRenkEkleDugme = document.getElementById('gradyanRenkEkleDugme');
+function gradyanRenkListesiOlustur(){
+  gradyanRenkListesi.innerHTML = '';
+  gradyanDurum.renkler.forEach((renk, i)=>{
+    const item = document.createElement('div');
+    item.className = 'gradyan-renk-item';
+    item.innerHTML = `<input type="color" value="${renk}">${gradyanDurum.renkler.length > GRADYAN_RENK_MIN ? '<button type="button" class="gradyan-renk-sil">✕</button>' : ''}`;
+    item.querySelector('input').addEventListener('input', e=>{
+      gradyanDurum.renkler[i] = e.target.value;
+      gradyanOnizlemeGuncelle();
+    });
+    const silDugmesi = item.querySelector('.gradyan-renk-sil');
+    if(silDugmesi){
+      silDugmesi.addEventListener('click', ()=>{
+        gradyanDurum.renkler.splice(i, 1);
+        gradyanRenkListesiOlustur();
+        gradyanOnizlemeGuncelle();
+      });
+    }
+    gradyanRenkListesi.appendChild(item);
+  });
+  gradyanRenkEkleDugme.disabled = gradyanDurum.renkler.length >= GRADYAN_RENK_MAX;
+}
+gradyanRenkEkleDugme.addEventListener('click', ()=>{
+  if(gradyanDurum.renkler.length >= GRADYAN_RENK_MAX) return;
+  const son = gradyanDurum.renkler[gradyanDurum.renkler.length - 1];
+  gradyanDurum.renkler.push(son);
+  gradyanRenkListesiOlustur();
+  gradyanOnizlemeGuncelle();
+});
+gradyanRenkListesiOlustur();
+
+const gradyanPaletSatiri = document.getElementById('gradyanPaletSatiri');
+PALET_LISTESI.forEach(p=>{
+  const nokta = document.createElement('div');
+  nokta.className = 'palet-nokta';
+  nokta.title = ad(p);
+  nokta.style.background = `linear-gradient(135deg, ${p.renk1}, ${p.renk2})`;
+  nokta.addEventListener('click', ()=>{
+    gradyanDurum.renkler = [p.renk1, p.renk2];
+    gradyanRenkListesiOlustur();
+    gradyanOnizlemeGuncelle();
+  });
+  gradyanPaletSatiri.appendChild(nokta);
+});
+
+const gradyanBoyutIzgara = document.getElementById('gradyanBoyutIzgara');
+const gradyanGenislikGirdi = document.getElementById('gradyanGenislikGirdi');
+const gradyanYukseklikGirdi = document.getElementById('gradyanYukseklikGirdi');
+GRADYAN_BOYUT_ONAYARLARI.forEach(b=>{
+  const dugme = document.createElement('div');
+  dugme.className = 'boyut-dugme' + (b.id===gradyanDurum.aktifOnAyar ? ' aktif' : '');
+  dugme.innerHTML = `<div class="boyut-dugme-ad">${ad(b)}</div><div class="boyut-dugme-olcu">${b.w} × ${b.h}</div>`;
+  dugme.addEventListener('click', ()=>{
+    gradyanDurum.genislik = b.w; gradyanDurum.yukseklik = b.h;
+    gradyanDurum.aktifOnAyar = b.id;
+    gradyanGenislikGirdi.value = b.w; gradyanYukseklikGirdi.value = b.h;
+    document.querySelectorAll('#gradyanBoyutIzgara .boyut-dugme').forEach(x=>x.classList.remove('aktif'));
+    dugme.classList.add('aktif');
+    gradyanOnizlemeGuncelle();
+  });
+  gradyanBoyutIzgara.appendChild(dugme);
+});
+
+function gradyanOzelBoyutDegisti(){
+  gradyanDurum.genislik = Math.max(16, Number(gradyanGenislikGirdi.value) || 16);
+  gradyanDurum.yukseklik = Math.max(16, Number(gradyanYukseklikGirdi.value) || 16);
+  gradyanDurum.aktifOnAyar = null;
+  document.querySelectorAll('#gradyanBoyutIzgara .boyut-dugme').forEach(x=>x.classList.remove('aktif'));
+  gradyanOnizlemeGuncelle();
+}
+gradyanGenislikGirdi.addEventListener('input', gradyanOzelBoyutDegisti);
+gradyanYukseklikGirdi.addEventListener('input', gradyanOzelBoyutDegisti);
+
+function gradyanDosyaAdiUret(uzanti){
+  return `gracie-gradyan-${gradyanDurum.genislik}x${gradyanDurum.yukseklik}.${uzanti}`;
+}
+
+document.getElementById('gradyanPngIndirDugme').addEventListener('click', ()=>{
+  const btn = document.getElementById('gradyanPngIndirDugme');
+  const orijinalMetin = btn.innerHTML;
+  btn.innerHTML = msg('⌛ PNG Hazırlanıyor...', '⌛ Preparing PNG...');
+  btn.disabled = true;
+  try{
+    const svgMetni = gradyanSVGUret();
+    const svg64 = btoa(unescape(encodeURIComponent(svgMetni)));
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement('canvas');
+      canvas.width = gradyanDurum.genislik;
+      canvas.height = gradyanDurum.yukseklik;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, gradyanDurum.genislik, gradyanDurum.yukseklik);
+      canvas.toBlob(function(pngBlob){
+        const url = URL.createObjectURL(pngBlob);
+        const a = document.createElement('a');
+        a.href = url; a.download = gradyanDosyaAdiUret('png');
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        bildirimGoster(msg('PNG indirildi.', 'PNG downloaded.'));
+        btn.innerHTML = orijinalMetin;
+        btn.disabled = false;
+      }, 'image/png');
+    };
+    img.src = 'data:image/svg+xml;base64,' + svg64;
+  } catch(err){
+    console.error(err);
+    bildirimGoster(msg('PNG oluşturmada hata oluştu.', 'An error occurred while creating the PNG.'));
+    btn.innerHTML = orijinalMetin;
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('gradyanSvgIndirDugme').addEventListener('click', ()=>{
+  const svgMetni = gradyanSVGUret();
+  const blob = new Blob([svgMetni], {type:'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = gradyanDosyaAdiUret('svg');
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  bildirimGoster(msg('SVG indirildi.', 'SVG downloaded.'));
+});
+
+gradyanOnizlemeGuncelle();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker registration failed:', err));
+    // Fonts load before the worker takes control, so hand it their URLs for offline use.
+    Promise.all([navigator.serviceWorker.ready, document.fonts.ready]).then(([reg]) => {
+      const loaded = performance.getEntriesByType('resource').map(r => r.name);
+      reg.active.postMessage({ type: 'cache-cdn', urls: [...loaded, ...FONT_PAIRS.map(f => f.opentypeUrl)] });
+    });
+  });
+}
+</script>
+</body>
+</html>

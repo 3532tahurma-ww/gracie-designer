@@ -1,0 +1,47 @@
+[
+  {
+    "id": "sk_geminikalp_detayli_002",
+    "ad": "Detaylı Gemini Kalbi",
+    "noktalar": {
+      "alt": [130, 232],
+      "p1": [65, 175],
+      "solDis": [24, 98],
+      "p3": [45, 60],
+      "solUst": [84, 32],
+      "p5": [110, 48],
+      "notch": [130, 68],
+      "p6": [150, 48],
+      "sagUst": [176, 32],
+      "p4": [215, 60],
+      "sagDis": [236, 98],
+      "p2": [195, 175]
+    },
+    "noktaSirasi": [
+      "alt",
+      "p1",
+      "solDis",
+      "p3",
+      "solUst",
+      "p5",
+      "notch",
+      "p6",
+      "sagUst",
+      "p4",
+      "sagDis",
+      "p2"
+    ],
+    "noktaEslesik": {
+      "solDis": "sagDis",
+      "solUst": "sagUst",
+      "sagDis": "solDis",
+      "sagUst": "solUst",
+      "p1": "p2",
+      "p2": "p1",
+      "p3": "p4",
+      "p4": "p3",
+      "p5": "p6",
+      "p6": "p5"
+    },
+    "gerginlik": 1.0
+  }
+]
